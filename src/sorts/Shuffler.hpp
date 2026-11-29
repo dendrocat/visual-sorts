@@ -10,7 +10,7 @@ namespace sorts
 class Shuffler final : public SortingAlgorithm {
   public:
 	[[nodiscard]] const AlgorithmInfo& info() const noexcept override {
-		static AlgorithmInfo info{ .name = "Fisher–Yates shuffle",
+		static AlgorithmInfo info{ .name = "Fisher-Yates shuffle",
 								   .complexity = Complexity::Linear };
 		return info;
 	}

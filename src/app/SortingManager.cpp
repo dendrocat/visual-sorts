@@ -13,7 +13,10 @@ SortingManager::SortingManager(SyncingModel& model, const sorts::Complexity comp
 	sorts::AlgorithmFactory::instance().filter(complexity);
 }
 
-const std::string SortingManager::algorithmName() { return _algorithmName; }
+std::string SortingManager::algorithmName() {
+	auto p = _algorithmName.load(std::memory_order_acquire);
+	return p ? *p : std::string{};
+}
 
 void SortingManager::start() {
 	if (_thread) return;
@@ -47,6 +50,11 @@ void SortingManager::tryExecuteSorts(std::stop_token stoken) noexcept {
 	}
 }
 
+void SortingManager::storeName(std::string_view name) {
+	_algorithmName.store(std::make_shared<const std::string>(name),
+						 std::memory_order_release);
+}
+
 void SortingManager::executeSorts() {
 	std::size_t idx = 0;
 
@@ -55,7 +63,7 @@ void SortingManager::executeSorts() {
 		_model.clearMarkers();
 		_model.resetMeasures();
 
-		_algorithmName = shuffler->info().name;
+		storeName(shuffler->info().name);
 		shuffler->sort(_model);
 
 		std::this_thread::sleep_for(std::chrono::seconds(2));
@@ -63,7 +71,7 @@ void SortingManager::executeSorts() {
 		_model.clearMarkers();
 		_model.resetMeasures();
 
-		_algorithmName = algo->info().name;
+		storeName(algo->info().name);
 		algo->sort(_model);
 
 		std::this_thread::sleep_for(std::chrono::seconds(2));

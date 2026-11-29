@@ -1,6 +1,9 @@
 #pragma once
 
+#include <atomic>
 #include <memory>
+#include <string>
+#include <string_view>
 #include <thread>
 
 #include <Complexity.hpp>
@@ -13,7 +16,9 @@ class SortingManager final {
 
 	std::unique_ptr<std::jthread> _thread;
 
-	std::string _algorithmName;
+	std::atomic<std::shared_ptr<const std::string>> _algorithmName;
+
+	void storeName(std::string_view name);
 
 	void tryExecuteSorts(std::stop_token stoken) noexcept;
 	void executeSorts();
@@ -23,7 +28,7 @@ class SortingManager final {
 
 	SortingManager(SyncingModel& model, const sorts::Complexity complexity);
 
-	const std::string algorithmName();
+	std::string algorithmName();
 
 	void start();
 	void stop();
