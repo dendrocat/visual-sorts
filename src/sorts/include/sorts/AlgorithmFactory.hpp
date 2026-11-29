@@ -21,7 +21,6 @@ class AlgorithmFactory {
 	};
 	std::vector<Entry> _registry;
 
-	void addAlgorithm(Creator creator);
 	void init();
 	AlgorithmFactory();
 

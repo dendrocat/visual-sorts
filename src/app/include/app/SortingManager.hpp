@@ -9,7 +9,7 @@
 
 class SortingManager final {
   private:
-	SyncingModel&   _model;
+	SyncingModel& _model;
 
 	std::unique_ptr<std::jthread> _thread;
 
@@ -21,7 +21,7 @@ class SortingManager final {
   public:
 	NO_COPY_MOVE(SortingManager);
 
-	SortingManager(SyncingModel& model, const sorts::Complexity quadratic);
+	SortingManager(SyncingModel& model, const sorts::Complexity complexity);
 
 	const std::string algorithmName();
 

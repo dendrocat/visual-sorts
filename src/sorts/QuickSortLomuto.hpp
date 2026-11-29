@@ -6,7 +6,6 @@ namespace sorts
 {
 
 class QuickSortLomuto final : public SortingAlgorithm {
-	std::shared_ptr<VectorModel> _model;
 
 	std::size_t partition(VectorModel& model, const std::size_t l,
 						  const std::size_t r) const {

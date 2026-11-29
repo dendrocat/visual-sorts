@@ -10,7 +10,7 @@ class QuickSortHoare final : public SortingAlgorithm {
 	std::size_t partition(VectorModel& model, const std::size_t l,
 						  const std::size_t r) const {
 		std::size_t i = l, j = r;
-		std::size_t pivot = model.get((l + r) / 2);
+		auto pivot = model.get((l + r) / 2);
 		while (1) {
 			while (model.compare(model.get(i), pivot)) ++i;
 			while (model.compare(pivot, model.get(j))) --j;
