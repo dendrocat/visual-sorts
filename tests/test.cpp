@@ -87,8 +87,8 @@ int testOne(Algo& sorter) {
 } // namespace test
 
 int main() {
-	std::size_t idx = 0, passed = 0, failed = 0;
-	while (auto sorter = sorts::AlgorithmFactory::instance().create(idx++)) {
+	std::size_t passed = 0, failed = 0;
+	while (auto sorter = sorts::AlgorithmFactory::instance().next()) {
 		int res = test::testOne(*sorter);
 		passed += 1 - res;
 		failed += res;

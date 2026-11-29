@@ -56,10 +56,8 @@ void SortingManager::storeName(std::string_view name) {
 }
 
 void SortingManager::executeSorts() {
-	std::size_t idx = 0;
-
 	auto shuffler = sorts::AlgorithmFactory::instance().shuffler();
-	while (auto algo = sorts::AlgorithmFactory::instance().create(idx++)) {
+	while (auto algo = sorts::AlgorithmFactory::instance().next()) {
 		_model.clearMarkers();
 		_model.resetMeasures();
 

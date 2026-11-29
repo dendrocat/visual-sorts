@@ -21,6 +21,9 @@ class AlgorithmFactory {
 	};
 	std::vector<Entry> _registry;
 
+	std::size_t _curIdx;
+	Complexity  _complexity;
+
 	void init();
 	AlgorithmFactory();
 
@@ -30,10 +33,15 @@ class AlgorithmFactory {
 	static AlgorithmFactory& instance();
 
 	void filter(Complexity complexity);
+	void resetFilter();
 
 	std::unique_ptr<SortingAlgorithm> shuffler();
 
 	std::unique_ptr<SortingAlgorithm> create(std::size_t index);
+
+	std::unique_ptr<SortingAlgorithm> next();
+
+	void resetIndex();
 };
 
 }; // namespace sorts
