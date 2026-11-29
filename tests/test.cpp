@@ -51,7 +51,7 @@ bool runCase(Algo& sorter, std::size_t size, const std::string_view& desc) {
 		sorter.sort(model);
 	});
 
-	if (isSorted(model.container())) {
+	if (isSorted(model)) {
 		std::cout << "PASSED: " << desc << "\n";
 		return true;
 	}

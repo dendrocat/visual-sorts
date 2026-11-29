@@ -7,7 +7,7 @@ namespace sorts
 
 class QuickSortHoare final : public SortingAlgorithm {
 
-	std::size_t partition(SyncingModel& model, const std::size_t l,
+	std::size_t partition(VectorModel& model, const std::size_t l,
 						  const std::size_t r) const {
 		std::size_t i = l, j = r;
 		std::size_t pivot = model.get((l + r) / 2);
@@ -21,7 +21,7 @@ class QuickSortHoare final : public SortingAlgorithm {
 		}
 	}
 
-	void quicksort(SyncingModel& model, const std::size_t l, const std::size_t r) const {
+	void quicksort(VectorModel& model, const std::size_t l, const std::size_t r) const {
 		if (l >= r) return;
 		std::size_t i = partition(model, l, r);
 		quicksort(model, l, i);
@@ -35,7 +35,7 @@ class QuickSortHoare final : public SortingAlgorithm {
 		return info;
 	}
 
-	void sort(SyncingModel& model) const override {
+	void sort(VectorModel& model) const override {
 		quicksort(model, 0, model.size() - 1);
 	}
 };

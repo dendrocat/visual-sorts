@@ -8,9 +8,8 @@
 #include <cstddef>
 #include <stop_token>
 
-class SyncingModel final {
+class SyncingModel final : public VectorModel {
   private:
-	VectorModel _model;
 	SyncGate    _gate;
 
   public:
@@ -18,19 +17,9 @@ class SyncingModel final {
 
 	SyncingModel(const std::size_t size, const std::size_t gateSteps);
 
-	[[nodiscard]] std::size_t size() const noexcept;
-
-	[[nodiscard]] int get(std::size_t i) const;
-
-	bool compare(const int& a, const int& b);
-	void set(std::size_t i, int value);
-	void swap(std::size_t i, std::size_t j);
-
-	[[nodiscard]] const VectorModel& container() const noexcept;
-
-	void clearMarkers();
-
-	void resetMeasures();
+	[[nodiscard]] bool compare(const int& a, const int& b) override;
+	void set(std::size_t i, int value) override;
+	void swap(std::size_t i, std::size_t j) override;
 
 	void setStopToken(std::stop_token stoken) noexcept;
 

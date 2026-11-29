@@ -12,7 +12,7 @@ std::size_t VectorModel::size() const noexcept { return _container.size(); }
 
 int VectorModel::get(std::size_t i) const { return _container[i]; }
 
-bool VectorModel::compare(const int& a, const int& b) noexcept {
+bool VectorModel::compare(const int& a, const int& b) {
 	++_compares;
 	return a < b;
 }

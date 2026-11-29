@@ -15,7 +15,7 @@ class Shuffler final : public SortingAlgorithm {
 		return info;
 	}
 
-	void sort(SyncingModel& model) const override {
+	void sort(VectorModel& model) const override {
 		Random random;
 		for (std::size_t i = model.size() - 1; i > 0; --i) {
 			model.swap(i, random.get<std::size_t>(0, i));

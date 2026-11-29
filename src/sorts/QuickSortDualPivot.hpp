@@ -8,7 +8,7 @@ namespace sorts
 class QuickSortDualPivot final : public SortingAlgorithm {
 
 	std::pair<std::size_t, std::size_t>
-	partition(SyncingModel& model, const std::size_t l, const std::size_t r) const {
+	partition(VectorModel& model, const std::size_t l, const std::size_t r) const {
 		if (model.compare(model.get(r), model.get(l))) model.swap(l, r);
 
 		auto p1 = model.get(l), p2 = model.get(r);
@@ -32,7 +32,7 @@ class QuickSortDualPivot final : public SortingAlgorithm {
 		return { less_pivot1, greater_pivot2 };
 	}
 
-	void quicksort(SyncingModel& model, const std::size_t l, const std::size_t r) const {
+	void quicksort(VectorModel& model, const std::size_t l, const std::size_t r) const {
 		if (r - l < 2) return;
 		auto [p1, p2] = partition(model, l, r - 1);
 		quicksort(model, l, p1);
@@ -47,7 +47,7 @@ class QuickSortDualPivot final : public SortingAlgorithm {
 		return info;
 	}
 
-	void sort(SyncingModel& model) const override { quicksort(model, 0, model.size()); }
+	void sort(VectorModel& model) const override { quicksort(model, 0, model.size()); }
 };
 
 }; // namespace sorts

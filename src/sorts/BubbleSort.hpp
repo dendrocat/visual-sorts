@@ -14,7 +14,7 @@ class BubbleSort final : public SortingAlgorithm {
 		return info;
 	}
 
-	void sort(SyncingModel& model) const override {
+	void sort(VectorModel& model) const override {
 		for (std::size_t i = model.size(); i >= 1; --i) {
 			auto max = model.get(i - 1);
 			auto idx_max = i - 1;
