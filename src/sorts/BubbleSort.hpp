@@ -5,7 +5,6 @@
 namespace sorts
 {
 
-// TODO: Write BubbleSort xD
 class BubbleSort final : public SortingAlgorithm {
   public:
 	[[nodiscard]] const AlgorithmInfo& info() const noexcept override {
@@ -15,15 +14,14 @@ class BubbleSort final : public SortingAlgorithm {
 	}
 
 	void sort(VectorModel& model) const override {
-		for (std::size_t i = model.size(); i >= 1; --i) {
-			auto max = model.get(i - 1);
-			auto idx_max = i - 1;
-			for (std::size_t j = 0; j < i; ++j) {
-				if (model.compare(model.get(j), max)) continue;
-				max = model.get(j);
-				idx_max = j;
+		bool flag = true;
+		for (std::size_t i = 0; flag && i < model.size() - 1; ++i) {
+			flag = false;
+			for (std::size_t j = 0; j < model.size() - i - 1; ++j) {
+				if (model.compare(model.get(j), model.get(j + 1))) continue;
+				model.swap(j, j + 1);
+				flag = true;
 			}
-			model.swap(i - 1, idx_max);
 		}
 	}
 };
