@@ -4,6 +4,7 @@
 
 #include <args/ArgsErrors.hpp>
 
+#include "Complexity.hpp"
 #include "options.hpp"
 
 template <std::integral TNum>
@@ -15,9 +16,16 @@ void ArgsValidator::validateRange(const TNum& check, const TNum minValue,
 							  "]. Got: " + std::to_string(check));
 }
 
+void ArgsValidator::validateComplexity(const sorts::Complexity& complexity) {
+	if (complexity == sorts::Complexity::None)
+		throw ValidationError("No sorts for execution");
+}
+
 void ArgsValidator::validate(Options& options) {
 	validateRange(options.vectorSize, options::minVectorSize, options::maxVectorSize,
 				  "Array size");
 	validateRange(options.gateSteps, options::minGateSteps, options::maxGateSteps,
 				  "Gate steps");
+
+	validateComplexity(options.complexity);
 }
