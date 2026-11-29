@@ -18,7 +18,7 @@ class VectorModel {
 
 	[[nodiscard]] std::size_t size() const noexcept;
 
-	[[nodiscard]] int get(std::size_t i) const;
+	[[nodiscard]] const int& get(std::size_t i) const;
 
 	[[nodiscard]] bool virtual compare(const int& a, const int& b);
 
