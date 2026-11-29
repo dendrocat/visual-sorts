@@ -5,14 +5,15 @@
 #include <cstddef>
 #include <vector>
 
-class VectorModel final {
+class VectorModel {
   private:
 	std::vector<int>  _container;
 	std::vector<bool> _markers;
 	int               _compares, _sets, _swaps;
 
   public:
-	MOVE_ONLY(VectorModel);
+	NO_COPY_MOVE(VectorModel);
+	virtual ~VectorModel() = default;
 
 	VectorModel(std::size_t size);
 
@@ -20,9 +21,10 @@ class VectorModel final {
 
 	[[nodiscard]] int get(std::size_t i) const;
 
-	bool compare(const int& a, const int& b) noexcept;
-	void set(std::size_t i, int val);
-	void swap(std::size_t i, std::size_t j);
+	[[nodiscard]] bool virtual compare(const int& a, const int& b);
+
+	void virtual set(std::size_t i, int val);
+	void virtual swap(std::size_t i, std::size_t j);
 
 	[[nodiscard]] int compares() const;
 	[[nodiscard]] int sets() const;
