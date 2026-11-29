@@ -10,7 +10,7 @@ VectorModel::VectorModel(std::size_t size) : _container(size), _markers(size, fa
 
 std::size_t VectorModel::size() const noexcept { return _container.size(); }
 
-const int& VectorModel::get(std::size_t i) const { return _container[i]; }
+int VectorModel::get(std::size_t i) const { return _container[i]; }
 
 bool VectorModel::compare(const int& a, const int& b) {
 	++_compares;

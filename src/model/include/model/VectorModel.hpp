@@ -12,13 +12,14 @@ class VectorModel {
 	int               _compares, _sets, _swaps;
 
   public:
-	MOVE_ONLY(VectorModel);
+	NO_COPY_MOVE(VectorModel);
+	virtual ~VectorModel() = default;
 
 	VectorModel(std::size_t size);
 
 	[[nodiscard]] std::size_t size() const noexcept;
 
-	[[nodiscard]] const int& get(std::size_t i) const;
+	[[nodiscard]] int get(std::size_t i) const;
 
 	[[nodiscard]] bool virtual compare(const int& a, const int& b);
 
