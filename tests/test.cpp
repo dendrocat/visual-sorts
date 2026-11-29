@@ -94,4 +94,6 @@ int main() {
 		failed += res;
 	}
 	std::cout << passed << " passed, " << failed << " failed\n";
+	if (failed > 0) return 1;
+	return 0;
 }
