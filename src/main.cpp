@@ -38,12 +38,8 @@ int main(const int argc, const char* argv[]) {
 	sf::RenderWindow window{mode, "sfml", sf::Style::Default, sf::State::Windowed};
 	window.setFramerateLimit(60);
 
-	// TODO: remove hardcoded parameters
-	constexpr auto font = "/usr/share/fonts/TTF/JetBrainsMonoNerdFontMono-Regular.ttf";
-
 	Scene scene{type, vectorSize, gateSteps, options.complexity};
 	scene.setSize(mode.size);
-	scene.setFont(font);
 	scene.start();
 
 	while (window.isOpen()) {

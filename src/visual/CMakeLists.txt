@@ -6,6 +6,7 @@ target_sources(Visual
 		Bar.cpp
 		Ellipse.cpp
 		VisualizerFactory.cpp
+		Statistics.cpp
 
 	PUBLIC
 		FILE_SET HEADERS

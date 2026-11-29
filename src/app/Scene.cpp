@@ -1,7 +1,5 @@
 #include <app/Scene.hpp>
 
-#include <string>
-
 #include <visual/VisualizerFactory.hpp>
 
 Scene::Scene(const visual::VisualType type, const std::size_t vectorSize,
@@ -20,8 +18,6 @@ void Scene::setSize(sf::Vector2u windowSize) {
 	_stat->setPosition({ windowSize.x * 0.01f, windowSize.y * 0.01f });
 	_stat->setSize(24);
 }
-
-void Scene::setFont(const std::string& font) { _stat->setFont(font); }
 
 void Scene::start() { _sorting->start(); }
 

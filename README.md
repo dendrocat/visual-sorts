@@ -58,20 +58,11 @@
 - CMake 3.22 или новее.
 - SFML 3 (компонент `Graphics`).
 - Ninja (используется `CMake`).
-- Шрифт JetBrainsMono Nerd Font, путь по умолчанию:
-  `/usr/share/fonts/TTF/JetBrainsMonoNerdFontMono-Regular.ttf`.
 
 Например, для Arch Linux:
 
 ```bash
-sudo pacman -S cmake ninja sfml ttf-jetbrains-mono-nerd
-```
-
-Если шрифт установлен в другое место, измените путь в `src/main.cpp`:
-
-```cpp
-constexpr auto font =
-    "/usr/share/fonts/TTF/JetBrainsMonoNerdFontMono-Regular.ttf";
+sudo pacman -S cmake ninja sfml
 ```
 
 ## Сборка и запуск
@@ -226,3 +217,4 @@ void VisualizerFactory::init() {
 - [66-m/sorting-visualizer](https://github.com/66-m/sorting-visualizer) - исходная идея
   проекта и источник вдохновения.
 - [SFML](https://www.sfml-dev.org/) - окно и графика.
+- [JetBrains Mono](https://www.jetbrains.com/lp/mono/) - встроенный в приложение шрифт с лицензией [OFL.md](OFL.md).
