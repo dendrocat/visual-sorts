@@ -27,7 +27,6 @@ class Scene final : public sf::Drawable {
 	NO_COPY_MOVE(Scene);
 
 	void setSize(sf::Vector2u windowSize);
-	void setFont(const std::string& font);
 
 	void start();
 	void update();
