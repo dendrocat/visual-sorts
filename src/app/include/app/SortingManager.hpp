@@ -14,9 +14,9 @@ class SortingManager final {
   private:
 	SyncingModel& _model;
 
-	std::unique_ptr<std::jthread> _thread;
-
 	std::atomic<std::shared_ptr<const std::string>> _algorithmName;
+
+	std::unique_ptr<std::jthread> _thread;
 
 	void storeName(std::string_view name);
 
@@ -27,6 +27,7 @@ class SortingManager final {
 	NO_COPY_MOVE(SortingManager);
 
 	SortingManager(SyncingModel& model, const sorts::Complexity complexity);
+	~SortingManager();
 
 	std::string algorithmName();
 

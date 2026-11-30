@@ -13,6 +13,8 @@ SortingManager::SortingManager(SyncingModel& model, const sorts::Complexity comp
 	sorts::AlgorithmFactory::instance().filter(complexity);
 }
 
+SortingManager::~SortingManager() { stop(); }
+
 std::string SortingManager::algorithmName() {
 	auto p = _algorithmName.load(std::memory_order_acquire);
 	return p ? *p : std::string{};
@@ -26,7 +28,20 @@ void SortingManager::start() {
 
 void SortingManager::stop() {
 	if (!_thread) return;
+	if (_thread->get_id() == std::this_thread::get_id()) {
+		_thread->request_stop();
+		return;
+	}
+
 	_thread->request_stop();
+	if (_thread->joinable()) {
+		try {
+			_thread->join();
+		}
+		catch (const std::system_error& e) {
+			std::cerr << "SortingManager::stop join failed: " << e.what() << '\n';
+		}
+	}
 }
 
 void SortingManager::tryExecuteSorts(std::stop_token stoken) noexcept {
@@ -55,6 +70,7 @@ void SortingManager::storeName(std::string_view name) {
 						 std::memory_order_release);
 }
 
+// TODO: sanitize memory
 void SortingManager::executeSorts() {
 	auto shuffler = sorts::AlgorithmFactory::instance().shuffler();
 	while (auto algo = sorts::AlgorithmFactory::instance().next()) {
