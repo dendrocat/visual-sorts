@@ -1,5 +1,9 @@
 #pragma once
 
+#include <vector>
+
+#include <Complexity.hpp>
+
 #include <sorts/SortingAlgorithm.hpp>
 
 namespace sorts
@@ -57,7 +61,8 @@ class RadixSort final : public sorts::SortingAlgorithm {
 
 	void sort(VectorModel& model) const override {
 		std::size_t mx = static_cast<std::size_t>(findMax(model));
-		vi  buf(model.size(), 0), cnt(Base, 0);
+
+		vi buf(model.size(), 0), cnt(Base, 0);
 
 		for (std::size_t exp = 1; exp <= mx; exp *= Base) {
 			countSort(model, buf, cnt, exp);
