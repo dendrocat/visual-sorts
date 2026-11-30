@@ -4,6 +4,9 @@
 
 #include "Shuffler.hpp"
 
+#include "CountSort.hpp"
+#include "RadixSort.hpp"
+
 #include "BubbleSort.hpp"
 #include "SelectionSort.hpp"
 
@@ -29,7 +32,14 @@ void AlgorithmFactory::init() {
 	_registry.push_back(ENTRY_CREATOR(QuickSortHoare));
 	_registry.push_back(ENTRY_CREATOR(QuickSortRandom));
 	_registry.push_back(ENTRY_CREATOR(QuickSortDualPivot));
+	_registry.push_back(ENTRY_CREATOR(CountSort));
+	_registry.push_back(ENTRY_CREATOR(RadixSort<2>));
+	_registry.push_back(ENTRY_CREATOR(RadixSort<10>));
+	_registry.push_back(ENTRY_CREATOR(RadixSort<16>));
+	_registry.push_back(ENTRY_CREATOR(RadixSort<256>));
 };
+
+#undef ENTRY_CREATOR
 
 AlgorithmFactory::AlgorithmFactory() : _curIdx(0), _complexity(Complexity::All) {
 	init();
