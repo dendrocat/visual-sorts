@@ -6,14 +6,14 @@ SyncGate::SyncGate(std::size_t maxSteps) : _maxSteps(maxSteps), _steps(maxSteps)
 
 void SyncGate::setStopToken(std::stop_token stoken) {
 	{
-		std::lock_guard lk(_mutex);
+		std::lock_guard lk{ _mutex };
 		_stoken = stoken;
 	}
 	_cv.notify_all();
 }
 
 void SyncGate::check() {
-	std::unique_lock lk(_mutex);
+	std::unique_lock lk{ _mutex };
 	for (;;) {
 		if (_stoken.stop_requested()) throw SortCanceledException{};
 
@@ -31,7 +31,7 @@ void SyncGate::check() {
 
 void SyncGate::lock() {
 	{
-		std::lock_guard lk(_mutex);
+		std::lock_guard lk{ _mutex };
 		_locked = true;
 	}
 	_cv.notify_all();
@@ -39,7 +39,7 @@ void SyncGate::lock() {
 
 void SyncGate::unlock() {
 	{
-		std::lock_guard lk(_mutex);
+		std::lock_guard lk{ _mutex };
 		_locked = false;
 		_steps = _maxSteps;
 	}

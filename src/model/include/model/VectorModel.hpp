@@ -35,6 +35,4 @@ class VectorModel {
 	[[nodiscard]] bool markered(std::size_t i) const;
 
 	virtual void clearMarkers();
-
-	virtual void copyTo(VectorModel& other) const;
 };

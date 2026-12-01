@@ -15,7 +15,6 @@
 class Scene final : public sf::Drawable {
   private:
 	std::unique_ptr<SyncingModel> _model;
-	VectorModel _snapshot;
 
 	std::unique_ptr<Statistics>       _stat;
 	std::unique_ptr<VectorVisualizer> _visual;

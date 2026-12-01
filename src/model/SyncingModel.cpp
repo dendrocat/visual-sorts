@@ -34,10 +34,12 @@ void SyncingModel::setStopToken(std::stop_token stoken) noexcept {
 	_gate.setStopToken(stoken);
 }
 
-void SyncingModel::lock() { _gate.lock(); }
-void SyncingModel::unlock() { _gate.unlock(); }
+void SyncingModel::lock() {
+	_gate.lock();
+	_dataMutex.lock();
+}
 
-void SyncingModel::copyTo(VectorModel& other) const {
-	std::lock_guard lk{ _dataMutex };
-	VectorModel::copyTo(other);
+void SyncingModel::unlock() {
+	_dataMutex.unlock();
+	_gate.unlock();
 }

@@ -39,16 +39,3 @@ void VectorModel::resetMeasures() { _compares = _sets = _swaps = 0; }
 bool VectorModel::markered(std::size_t i) const { return _markers[i]; }
 
 void VectorModel::clearMarkers() { std::ranges::fill(_markers, false); }
-
-void VectorModel::copyTo(VectorModel& other) const {
-	if (other.size() != this->size()) {
-		other._container.resize(this->size());
-		other._markers.resize(this->size());
-	}
-	std::copy(this->_container.begin(), this->_container.end(), other._container.begin());
-	std::copy(this->_markers.begin(), this->_markers.end(), other._markers.begin());
-
-	other._compares = this->_compares;
-	other._sets = this->_sets;
-	other._swaps = this->_swaps;
-}
