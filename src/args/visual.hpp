@@ -8,12 +8,12 @@ namespace visual
 {
 
 struct VisualString {
-	visual::VisualType     type;
-	std::string_view name;
+	visual::VisualType type;
+	std::string_view   name;
 };
 
 inline constexpr VisualString visuals[] = {
-#define X(name) {visual::VisualType::name, #name},
+#define X(name) { visual::VisualType::name, #name },
 	VISUAL_TYPES(X)
 #undef X
 };

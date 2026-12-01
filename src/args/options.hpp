@@ -41,7 +41,7 @@ inline constexpr OptionSpec specs[] = {
 	{ Type::Value, "-g",    "--gate",         Sense::Gate,
 	 "Set operations per frame [1, 1000] (default: 5)"                                                 },
 	{ Type::Flag,  nullptr, "--no-linear",    Sense::NoLinear, "Disable linear sorts"                  },
-	{ Type::Flag,  nullptr, "--no-nlogn",      Sense::NoNLogN,   "Disable logarithm sorts"               },
+	{ Type::Flag,  nullptr, "--no-nlogn",     Sense::NoNLogN,  "Disable logarithm sorts"               },
 	{ Type::Flag,  nullptr, "--no-quadratic", Sense::NoQuad,   "Disable quadratic sorts"               }
 };
 

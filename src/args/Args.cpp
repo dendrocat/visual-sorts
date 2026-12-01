@@ -12,9 +12,9 @@ std::expected<Options, std::string> Args::parse(const int argc, const char* argv
 		return options;
 	}
 	catch (const ParseError& e) {
-		return std::unexpected<std::string>{e.what()};
+		return std::unexpected<std::string>{ e.what() };
 	}
 	catch (const ValidationError& e) {
-		return std::unexpected<std::string>{e.what()};
+		return std::unexpected<std::string>{ e.what() };
 	}
 }

@@ -22,7 +22,7 @@ class VisualizerFactory {
   public:
 	static const VisualizerFactory& instance();
 
-	std::unique_ptr<VectorVisualizer> create(visual::VisualType       type,
+	std::unique_ptr<VectorVisualizer> create(visual::VisualType type,
 											 const VectorModel& model) const;
 
 	NO_COPY_MOVE(VisualizerFactory);

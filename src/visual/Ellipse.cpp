@@ -4,9 +4,8 @@ Ellipse::Ellipse(const VectorModel& model)
 	: VectorVisualizer(model), _points(model.size()) {
 	for (std::size_t i = 0; i < _points.size(); ++i) {
 		auto& p = _points[i];
-
 		p.circle.setRadius(_radius);
-		p.circle.setOrigin({_radius, _radius});
+		p.circle.setOrigin({ _radius, _radius });
 		p.circle.setFillColor(getColor(i));
 	}
 	static constexpr float pi = std::numbers::pi_v<float>;
@@ -14,7 +13,7 @@ Ellipse::Ellipse(const VectorModel& model)
 }
 
 sf::Vector2f Ellipse::getPosition(float r, const float angle) {
-	return {r * std::cos(angle) * this->a, r * std::sin(angle) * this->b};
+	return { r * std::cos(angle) * this->a, r * std::sin(angle) * this->b };
 }
 
 void Ellipse::onSetSize() {
@@ -22,7 +21,6 @@ void Ellipse::onSetSize() {
 
 	for (std::size_t i = 0; i < _points.size(); ++i) {
 		const float angle = angle_step * i;
-
 		_points[i].setPosition(getPosition(1, angle));
 	}
 }

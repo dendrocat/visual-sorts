@@ -4,11 +4,11 @@ namespace sorts
 {
 
 enum class Complexity : unsigned {
-	None	= 0,
-	Linear	= 1u << 0,
-	NLogN	= 1u << 1,
-	Quad	= 1u << 2,
-	All		= Linear | NLogN | Quad
+	None = 0,
+	Linear = 1u << 0,
+	NLogN = 1u << 1,
+	Quad = 1u << 2,
+	All = Linear | NLogN | Quad
 };
 
 constexpr Complexity operator|(Complexity a, Complexity b) {

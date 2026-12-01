@@ -3,8 +3,8 @@
 
 #include <SFML/Graphics.hpp>
 
-#include <VisualType.hpp>
 #include <Options.hpp>
+#include <VisualType.hpp>
 
 #include <args/Args.hpp>
 #include <args/Usage.hpp>
@@ -28,17 +28,17 @@ int main(const int argc, const char* argv[]) {
 		if (options.list) Usage::list();
 		return 0;
 	}
-	visual::VisualType  type = options.type;
-	std::size_t vectorSize = options.vectorSize;
-	std::size_t gateSteps = options.gateSteps;
+	visual::VisualType type = options.type;
+	std::size_t        vectorSize = options.vectorSize;
+	std::size_t        gateSteps = options.gateSteps;
 
 	sf::VideoMode mode = sf::VideoMode::getDesktopMode();
 	mode.size = mode.size * 80u / 100u;
 
-	sf::RenderWindow window{mode, "sfml", sf::Style::Default, sf::State::Windowed};
+	sf::RenderWindow window{ mode, "sfml", sf::Style::Default, sf::State::Windowed };
 	window.setFramerateLimit(60);
 
-	Scene scene{type, vectorSize, gateSteps, options.complexity};
+	Scene scene{ type, vectorSize, gateSteps, options.complexity };
 	scene.setSize(mode.size);
 	scene.start();
 

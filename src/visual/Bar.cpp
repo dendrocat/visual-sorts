@@ -23,9 +23,8 @@ void Bar::onSetSize() {
 
 	for (size_t i = 0; i < _bars.size(); ++i) {
 		const float height = std::min((i + 1) * height_step, _size.y);
-
-		_bars[i].setSize({width, height});
-		_bars[i].setPosition({i * width - _size.x / 2, _size.y / 2 - height});
+		_bars[i].setSize({ width, height });
+		_bars[i].setPosition({ i * width - _size.x / 2, _size.y / 2 - height });
 	}
 }
 void Bar::onDraw(sf::RenderTarget& target, sf::RenderStates states) const {

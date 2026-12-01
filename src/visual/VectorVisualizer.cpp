@@ -19,7 +19,8 @@ sf::Color VectorVisualizer::getColor(std::size_t i) {
 					  (static_cast<float>(y) - static_cast<float>(x)) * t;
 			return static_cast<std::uint8_t>(std::clamp(v, 0.f, 255.f) + 0.5f);
 		};
-		return sf::Color{lerp(a.r, b.r), lerp(a.g, b.g), lerp(a.b, b.b), lerp(a.a, b.a)};
+		return sf::Color{ lerp(a.r, b.r), lerp(a.g, b.g), lerp(a.b, b.b),
+						  lerp(a.a, b.a) };
 	};
 
 	if (t < 0.5f) return mix(start, mid, t * 2.f);
