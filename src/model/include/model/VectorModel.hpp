@@ -36,5 +36,5 @@ class VectorModel {
 
 	virtual void clearMarkers();
 
-	void copyTo(VectorModel& other) const;
+	virtual void copyTo(VectorModel& other) const;
 };

@@ -1,7 +1,7 @@
 #include <model/SyncingModel.hpp>
 
 SyncingModel::SyncingModel(const std::size_t size, const std::size_t gateSteps)
-	: VectorModel(size), _gate(gateSteps), _snapshot(size) { }
+	: VectorModel(size), _gate(gateSteps) { }
 
 bool SyncingModel::compare(const int& a, const int& b) {
 	_gate.check();
@@ -37,9 +37,7 @@ void SyncingModel::setStopToken(std::stop_token stoken) noexcept {
 void SyncingModel::lock() { _gate.lock(); }
 void SyncingModel::unlock() { _gate.unlock(); }
 
-const VectorModel& SyncingModel::snapshot() const { return _snapshot; }
-void               SyncingModel::updateSnapshot() {
+void SyncingModel::copyTo(VectorModel& other) const {
 	std::lock_guard lk{ _dataMutex };
-	VectorModel::copyTo(_snapshot);
-	VectorModel::clearMarkers();
+	VectorModel::copyTo(other);
 }

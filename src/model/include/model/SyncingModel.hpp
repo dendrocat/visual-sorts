@@ -11,10 +11,9 @@
 
 class SyncingModel final : public VectorModel {
   private:
-	std::mutex _dataMutex;
-	SyncGate   _gate;
+	mutable std::mutex _dataMutex;
 
-	VectorModel _snapshot;
+	SyncGate    _gate;
 
   public:
 	NO_COPY_MOVE(SyncingModel);
@@ -34,7 +33,5 @@ class SyncingModel final : public VectorModel {
 	void lock();
 	void unlock();
 
-	[[nodiscard]] const VectorModel& snapshot() const;
-
-	void updateSnapshot();
+	void copyTo(VectorModel& other) const override;
 };
