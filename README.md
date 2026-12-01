@@ -1,73 +1,76 @@
 # Visual Sorts
 
-Визуализация алгоритмов сортировки в реальном времени на C++23 и SFML 3.
+Real-time visualization of sorting algorithms in C++23 and SFML 3.
 
-Программа перемешивает массив, затем по очереди сортирует его всеми подключёнными
-алгоритмами и показывает каждый обмен, сравнение и запись элемента. Рядом с визуализацией
-отображается статистика: название текущего алгоритма, размер массива, количество сравнений,
-записей и обменов.
+The program shuffles an array, then sorts it sequentially using all connected algorithms
+and displays every swap, comparison, and element write. Next to the visualization,
+it shows statistics: the name of the current algorithm, array size, and the number of
+comparisons, writes, and swaps.
 
-> **Идея проекта:** реализация вдохновлена проектом
-> [66-m/sorting-visualizer](https://github.com/66-m/sorting-visualizer) -
+> **Project idea:** the implementation is inspired by
+> [66-m/sorting-visualizer](https://github.com/66-m/sorting-visualizer) —
 > _See and hear Sorting Algorithms in Real Time: 22 Algorithms, 30 Visuals_.
-> Это не форк, а самостоятельная реализация на C++/SFML, в которой повторяется основная
-> идея: наглядно показать работу алгоритмов сортировки. В отличие от оригинала, здесь пока
-> нет звукового сопровождения и используется собственный набор визуализаций.
+> This is not a fork, but an independent implementation in C++/SFML that reproduces the
+> core idea: clearly demonstrating how sorting algorithms work. Unlike the original,
+> this project does not yet include audio and uses its own set of visualizations.
 
-## Возможности
+## Features
 
-- Визуализация сортировки в реальном времени.
-- Два режима отображения: столбцы (`Bar`) и эллипс (`Ellipse`).
-- Автоматическое перемешивание массива перед каждым алгоритмом.
-- Последовательный запуск всех зарегистрированных алгоритмов.
-- Подсчёт сравнений, записей и обменов.
-- Синхронизация потока сортировки с потоком отрисовки: за один кадр выполняется
-  заданное число операций, поэтому алгоритм не «пролетает» мгновенно.
-- Градиентная раскраска элементов: от синего через жёлтый к красному.
+- Real-time visualization of sorting.
+- Two display modes: bars (`Bar`) and an ellipse (`Ellipse`).
+- Automatic array shuffling before each algorithm.
+- Sequential execution of all registered algorithms.
+- Counting of comparisons, writes, and swaps.
+- Synchronization between the sorting thread and the rendering thread: a specified number
+  of operations is performed per frame, so the algorithm does not finish instantly.
+- Gradient coloring of elements: from blue through yellow to red.
 
-## Реализованные алгоритмы
+## Implemented algorithms
 
-- **Shuffler** - перемешивание Фишера-Йетса перед каждым запуском сортировки.
+- **Shuffler** — Fisher–Yates shuffling before each sorting run.
 - **BubbleSort**
 - **SelectionSort**
 - **MergeSort**
-- **QuickSort (схема Ломуто)**
-- **QuickSort (схема Хоара)**
-- **QuickSort со случайной опорой**
-- **QuickSort с двумя опорными элементами**
+- **QuickSort (Lomuto partition scheme)**
+- **QuickSort (Hoare partition scheme)**
+- **QuickSort with a random pivot**
+- **QuickSort with two pivots**
+- **RadixSort with base 2, 10, 16, 256**
+- **CountSort**
 
-Чтобы подключить алгоритм, добавьте соответствующий вызов `f.addAlgorithm(...)`
-в `src/Registry.cpp`.
+To add an algorithm, add the corresponding call
+`_registry.push_back(ENTRY_CREATOR(MySort))` to `src/sorts/AlgorithmFactory.cpp`.
 
-## Визуализации
+## Visualizations
 
-- **`Bar`** - классические столбцы, высота соответствует значению.
-- **`Ellipse`** - точки на эллипсе: угол зависит от позиции элемента в массиве,
-  а расстояние до центра - от отклонения текущего значения от изначального.
+- **`Bar`** — classic bars, where the height corresponds to the value.
+- **`Ellipse`** — points on an ellipse: the angle depends on the element's position in
+  the array, while the distance from the center depends on how much the current value
+  differs from its original value.
 
-Активная визуализация задаётся через парамерты `-t`/`--type` при запуске приложения:
+The active visualization is selected using the `-t`/`--type` command-line argument:
 
 ```bash
 ./build/debug/main -t Bar
 ```
 
-## Требования
+## Requirements
 
-- Linux (путь к шрифту в `src/main.cpp` задан для Linux).
-- Компилятор с поддержкой C++23.
-- CMake 3.22 или новее.
-- SFML 3 (компонент `Graphics`).
-- Ninja (используется `CMake`).
+- Linux (the font path in `src/main.cpp` is configured for Linux).
+- A compiler with C++23 support.
+- CMake 3.22 or newer.
+- SFML 3 (the `Graphics` component).
+- Ninja (used by CMake).
 
-Например, для Arch Linux:
+For example, on Arch Linux:
 
 ```bash
 sudo pacman -S cmake ninja sfml
 ```
 
-## Сборка и запуск
+## Build and run
 
-Либо напрямую через CMake:
+Alternatively, build directly with CMake:
 
 ```bash
 cmake --preset debug
@@ -76,14 +79,14 @@ cmake --build --preset debug --target main
 ./build/debug/main
 ```
 
-## Тесты
+## Tests
 
-> CTest in plans
+> CTest is planned.
 
-Тесты проверяют корректность сортировки, которая указывается через директиву
-`using Sorter` в начале `namespace test`, на массивах разного размера
-(от 2 до 1000 элементов). Сортировщик запускается в отдельном потоке без визуализации,
-синхронизация при этом не блокирует выполнение.
+The tests verify that the sorting algorithm specified via the `using Sorter` directive
+at the beginning of `namespace test` works correctly on arrays of different sizes
+(from 2 to 1,000 elements). The sorter runs in a separate thread without visualization,
+and synchronization does not block its execution.
 
 ```bash
 cmake --preset debug
@@ -92,76 +95,75 @@ cmake --build --preset debug --target test
 ./build/debug/test
 ```
 
-## Настройка
+## Configuration
 
-Основные параметры задаются через CLI аргументы:
+The main parameters are set through CLI arguments:
 
-| Argument    | Sense                                             |
-| ----------- | ------------------------------------------------- |
-| -h, --help  | Show help                                         |
-| -l, --list  | Show available visualisation types                |
-| -t, --type  | Set visualisation type (default: bar)             |
-| -s, --size  | Set array size [10, 100000] (default: 1000)     |
-| -t, --type  | Set operations per frame [1, 1000] (default: 5) |
-| --quadratic | Enable quadtatic sorts (default: false)           |
+| Argument      | Meaning                                         |
+| ------------- | ----------------------------------------------- |
+| `-h, --help`  | Show help                                       |
+| `-l, --list`  | Show available visualization types              |
+| `-t, --type`  | Set visualization type (default: `bar`)         |
+| `-s, --size`  | Set array size [10, 100000] (default: 1000)     |
+| `-o, --ops`   | Set operations per frame [1, 1000] (default: 5) |
+| `--quadratic` | Enable quadratic sorts (default: `false`)       |
 
-## Архитектура
+## Architecture
 
 ```
 src/
-├── main.cpp                        # точка входа, создание окна и сцены
-├── Registry                        # регистрация алгоритмов
+├── main.cpp                    # entry point, window and scene creation
 ├── include/
-│   ├── macroses.hpp                # общепроектные макросы
-│   ├── Random.hpp                  # обёртка над std::mt19937
-│   ├── Options.hpp                 # структура со всеми доступными CLI-аргументами
-│   └── VisualType                  # enum со всеми доступными типами визуализаций
-├── exceptions/                     # исключения
-│   └── SortCanceledException.hpp   # ошибки парсинга `ParseError` и валидации `ValidationError`
-│   └── FontNotFoundException.hpp   # ошибки парсинга `ParseError` и валидации `ValidationError`
+│ ├── macroses.hpp              # project-wide macros
+│ ├── Random.hpp                # wrapper around std::mt19937
+│ ├── Options.hpp               # structure with all available CLI arguments
+│ ├── Complexity.hpp            # enum flags with all available sorting complexities
+│ └── VisualType.hpp            # enum with all available visualization types
+├── exceptions/
+│ └── SortCanceledException.hpp # parsing ParseError and validation ValidationError errors
+│ └── FontNotFoundException.hpp # parsing ParseError and validation ValidationError errors
 ├── args/
-│   ├── options.hpp                 # дефолтные и ограничительные значения Options и вспомогательные функции
-│   ├── visual.hpp                  # вспомогательные функции для VisualType
-│   ├── ArgsParser                  # парсер CLI-аргументов
-│   ├── ArgsValidator               # валидатор численных значений
-│   ├── Args                        # фасад над ArgsParser и ArgsValidator
-│   └── Usage                       # вспомогательные класс для печати при аргументах `--help` и `--list`
+│ ├── options.hpp               # default and constraint values for Options and helper functions
+│ ├── visual.hpp                # helper functions for VisualType
+│ ├── ArgsParser                # CLI argument parser
+│ ├── ArgsValidator             # validator for numeric values
+│ ├── Args                      # facade over ArgsParser and ArgsValidator
+│ └── Usage                     # helper class for printing with --help and --list
 ├── model/
-│   ├── VectorModel                 # массив, маркеры изменённых элементов, счётчики
-│   ├── SyncGate                    # синхронизация потока сортировки и отрисовки
-│   └── SyncingModel                # фасад над VectorModel и SyncGate
+│ ├── VectorModel               # array, markers for modified elements, counters
+│ ├── SyncGate                  # synchronization between the sorting and rendering threads
+│ └── SyncingModel              # facade over VectorModel and SyncGate
 ├── sorts/
-│   ├── SortingAlgorithm.hpp        # интерфейс алгоритма
-│   ├── AlgorithmFactory            # реестр алгоритмов
-│   ├── Shuffler                    # перемешивание Фишера - Йетса
-│   └── *Sort.hpp                   # реализации алгоритмов
+│ ├── SortingAlgorithm.hpp      # algorithm interface
+│ ├── AlgorithmFactory          # algorithm registry
+│ ├── Shuffler                  # Fisher–Yates shuffling
+│ └── *Sort.hpp                 # algorithm implementations
 ├── visual/
-│   ├── VisualizerFactory           # реестр визуализаций
-│   ├── VectorVisualizer            # базовый класс визуализации
-│   ├── Bar                         # визуализация столбцами
-│   ├── Ellipse                     # визуализация точками на эллипсе
-│   └── Statistics.hpp              # текстовая статистика визуализации
-└── app/                            # приложение
-    ├── SortingManager              # поток, перемешивание и запуск алгоритмов
-    └── Scene                       # сцена, отображаемая приложением во время работы
+│ ├── VisualizerFactory         # visualization registry
+│ ├── VectorVisualizer          # base visualization class
+│ ├── Bar                       # bar visualization
+│ ├── Ellipse                   # points-on-ellipse visualization
+│ └── Statistics.hpp            # textual visualization statistics
+└── app/
+├── SortingManager              # thread, shuffling, and algorithm execution
+└── Scene                       # scene displayed while the application is running
 tests/
-└── test.cpp                        # тесты сортировки
+└── test.cpp                    # sorting tests
 ```
 
-### Как это работает
+### How it works
 
-1. `VectorModel` хранит массив значений `0..N-1`, флаги изменённых элементов и счётчики сравнений, записей и обменов.
-2. `SyncingModel` перехватывает операции `compare`, `set` и `swap`. Перед каждой операцией вызывается `SyncGate::check()`.
-3. `SyncGate` пропускает `gateSteps` операций, после чего блокирует поток сортировки до следующего кадра. `Scene::update()` на время отрисовки вызывает `lock()`, а после - `unlock()`, тем самым задавая темп визуализации.
-4. `SortingManager` запускает `std::jthread`. В нём массив перемешивается, затем по очереди выполняются все алгоритмы из `AlgorithmFactory` с паузой в 2 секунды между этапами.
-5. Визуализатор в `update()` читает только помеченные (`markered`) элементы и обновляет их положение; `clearMarkers()` сбрасывает флаги после каждого кадра.
-6. Поток сортировки можно остановить через `std::stop_token`: `SyncGate` выбрасывает `SortCanceledException`, который перехватывается в `SortingManager`.
+1. `VectorModel` stores an array of values `0..N-1`, flags for modified elements, and counters for comparisons, writes, and swaps.
+2. `SyncingModel` intercepts the `compare`, `set`, and `swap` operations. Before each operation, it calls `SyncGate::check()`.
+3. `SyncGate` allows `gateSteps` operations to pass, then blocks the sorting thread until the next frame. `Scene::update()` calls `lock()` during rendering and `unlock()` afterward, thereby controlling the visualization speed.
+4. `SortingManager` launches a `std::jthread`. Inside it, the array is shuffled, then all algorithms from `AlgorithmFactory` are executed sequentially with a 2-second pause between stages.
+5. The visualizer reads only marked (`markered`) elements in `update()` and updates their positions; `clearMarkers()` resets the flags after each frame.
+6. The sorting thread can be stopped via `std::stop_token`: `SyncGate` throws `SortCanceledException`, which is caught in `SortingManager`.
 
-## Добавление своего алгоритма
+## Adding your own algorithm
 
-1. Создайте заголовочный файл в `src/sorts/`, например `MySort.hpp`.
-2. Унаследуйте класс от `SortingAlgorithm` и реализуйте методы `name()` и `sort()`.
-   В `sort()` используйте только операции `SyncingModel`: `get`, `compare`, `set`, `swap`, чтобы работали и визуализация, и статистика.
+1. Create a header file in `src/sorts/`, for example `MySort.hpp`.
+2. Inherit from `SortingAlgorithm` and implement the `name()` and `sort()` methods. In `sort()`, use only `SyncingModel` operations: `get`, `compare`, `set`, and `swap`, so that both visualization and statistics work correctly.
 
 ```cpp
 #pragma once
@@ -170,51 +172,52 @@ tests/
 
 class MySort final : public SortingAlgorithm {
   public:
-    const std::string_view name() override { return "MySort"; }
+    [[nodiscard]] const AlgorithmInfo& info() const noexcept override {
+        static AlgorithmInfo info{ .name = "MySort",
+           .complexity = Complexity::MySortComplexity };
+        return info;
+    }
 
-    void sort(std::shared_ptr<SyncingModel> model) override {
+    void sort(VectorModel& model) override {
         // ...
     }
 };
 ```
 
-3. Подключите заголовок и зарегистрируйте алгоритм в `src/Registry.cpp`:
+3. Include the header and register the algorithm in `src/sorts/AlgorithmFactory.cpp`:
 
 ```cpp
 #include "sorts/MySort.hpp"
 
-void registerAlgorithms() {
-    auto& f = AlgorithmFactory::instance();
-
-    f.addAlgorithm([]() { return std::make_unique<MySort>(); });
+void AlgorithmFactory::init() {
+_registry.push_back(ENTRY_CREATOR(MySort));
 }
 ```
 
-## Добавление своей визуализации
+## Adding your own visualization
 
-1. Унаследуйте класс от `VectorVisualizer`.
-2. Реализуйте `onSetSize()`, `onDraw()` и `update()`.
-3. Добавьте новый тип визуализации в `src/include/VisualType.hpp`:
+1. Inherit from `VectorVisualizer`.
+2. Implement `onSetSize()`, `onDraw()`, and `update()`.
+3. Add the new visualization type to `src/include/VisualType.hpp`:
 
 ```cpp
 #define VISUAL_TYPES(X) \
-	X(Bar)              \
-	X(Ellipse)          \
-	X(MyVisual)
+X(Bar)              \
+X(Ellipse)          \
+X(MyVisual)
 ```
 
-4. Зарегистрируйте визуализацию в `src/visual/VisualizerFactory.cpp`:
+4. Register the visualization in `src/visual/VisualizerFactory.cpp`:
 
 ```cpp
 void VisualizerFactory::init() {
-	addVisual(visual::VisualType::MyVisual,
-			  [](const VectorModel& model) { return std::make_unique<MyVisual>(model); });
+addVisual(visual::VisualType::MyVisual,
+  [](const VectorModel& model) { return std::make_unique<MyVisual>(model); });
 }
 ```
 
-## Благодарности
+## Acknowledgments
 
-- [66-m/sorting-visualizer](https://github.com/66-m/sorting-visualizer) - исходная идея
-  проекта и источник вдохновения.
-- [SFML](https://www.sfml-dev.org/) - окно и графика.
-- [JetBrains Mono](https://www.jetbrains.com/lp/mono/) - встроенный в приложение шрифт с лицензией [OFL.md](OFL.md).
+- [66-m/sorting-visualizer](https://github.com/66-m/sorting-visualizer) - the original project idea and source of inspiration.
+- [SFML](https://www.sfml-dev.org/) - windowing and graphics.
+- [JetBrains Mono](https://www.jetbrains.com/lp/mono/) - the font embedded in the application, licensed under [OFL.md](OFL.md).
