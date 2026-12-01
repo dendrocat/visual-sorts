@@ -13,7 +13,7 @@ class SyncGate final {
 	std::condition_variable_any _cv;
 	std::stop_token             _stoken;
 
-	int _maxSteps, _steps;
+	std::size_t _maxSteps, _steps;
 
 	bool _locked = false;
 
@@ -22,10 +22,10 @@ class SyncGate final {
 
 	SyncGate(std::size_t maxSteps);
 
-	void setStopToken(std::stop_token stoken) noexcept;
+	void setStopToken(std::stop_token stoken);
 
 	void check();
 
-	void unlock() noexcept;
-	void lock() noexcept;
+	void lock();
+	void unlock();
 };

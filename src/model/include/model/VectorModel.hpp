@@ -1,15 +1,15 @@
 #pragma once
 
-#include <macroses.hpp>
-
 #include <cstddef>
 #include <vector>
+
+#include <macroses.hpp>
 
 class VectorModel {
   private:
 	std::vector<int>  _container;
 	std::vector<bool> _markers;
-	int               _compares, _sets, _swaps;
+	std::size_t       _compares, _sets, _swaps;
 
   public:
 	NO_COPY_MOVE(VectorModel);
@@ -21,18 +21,20 @@ class VectorModel {
 
 	[[nodiscard]] int get(std::size_t i) const;
 
-	[[nodiscard]] bool virtual compare(const int& a, const int& b);
+	[[nodiscard]] virtual bool compare(const int& a, const int& b);
 
-	void virtual set(std::size_t i, int val);
-	void virtual swap(std::size_t i, std::size_t j);
+	virtual void set(std::size_t i, int val);
+	virtual void swap(std::size_t i, std::size_t j);
 
-	[[nodiscard]] int compares() const;
-	[[nodiscard]] int sets() const;
-	[[nodiscard]] int swaps() const;
+	[[nodiscard]] std::size_t compares() const;
+	[[nodiscard]] std::size_t sets() const;
+	[[nodiscard]] std::size_t swaps() const;
 
-	void resetMeasures();
+	virtual void resetMeasures();
 
 	[[nodiscard]] bool markered(std::size_t i) const;
 
-	void clearMarkers();
+	virtual void clearMarkers();
+
+	virtual void copyTo(VectorModel& other) const;
 };
