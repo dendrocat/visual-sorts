@@ -27,6 +27,7 @@ void driveWithoutVisuals(SyncingModel& model, const std::function<void()>& actio
 	});
 
 	while (!done.load(std::memory_order_acquire)) {
+		model.lock();
 		model.unlock();
 		std::this_thread::yield();
 	}
@@ -42,7 +43,7 @@ bool isSorted(const VectorModel& model) {
 }
 
 bool runCase(Algo& sorter, std::size_t size, const std::string_view& desc) {
-	SyncingModel model{ size, 1 };
+	SyncingModel model{ size, 2000 };
 
 	auto s = sorts::AlgorithmFactory::instance().shuffler();
 

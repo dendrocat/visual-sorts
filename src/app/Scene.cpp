@@ -21,13 +21,25 @@ void Scene::setSize(sf::Vector2u windowSize) {
 
 void Scene::start() { _sorting->start(); }
 
+struct FrameLock {
+  private:
+	SyncingModel& _m;
+
+  public:
+	NO_COPY_MOVE(FrameLock);
+	explicit FrameLock(SyncingModel& m) noexcept : _m(m) { _m.lock(); }
+
+	~FrameLock() { _m.unlock(); }
+};
+
 void Scene::update() {
-	_model->lock();
-	_stat->setSort(_sorting->algorithmName());
-	_stat->update();
-	_visual->update();
+	{
+		FrameLock lk{ *_model };
+		_stat->setSort(_sorting->algorithmName());
+		_stat->update();
+		_visual->update();
+	}
 	_model->clearMarkers();
-	_model->unlock();
 }
 
 void Scene::close() { _sorting->stop(); }
