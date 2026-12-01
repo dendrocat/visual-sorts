@@ -4,9 +4,9 @@
 
 SyncGate::SyncGate(std::size_t maxSteps) : _maxSteps(maxSteps), _steps(maxSteps) { }
 
-void SyncGate::setStopToken(std::stop_token stoken) noexcept {
+void SyncGate::setStopToken(std::stop_token stoken) {
 	{
-		std::unique_lock lk(_mutex);
+		std::lock_guard lk(_mutex);
 		_stoken = stoken;
 	}
 	_cv.notify_all();
@@ -29,15 +29,19 @@ void SyncGate::check() {
 	}
 }
 
-void SyncGate::lock() noexcept {
-	std::unique_lock lk(_mutex);
-	_locked = true;
+void SyncGate::lock() {
+	{
+		std::lock_guard lk(_mutex);
+		_locked = true;
+	}
 	_cv.notify_all();
 }
 
-void SyncGate::unlock() noexcept {
-	std::lock_guard lk(_mutex);
-	_locked = false;
-	_steps = _maxSteps;
+void SyncGate::unlock() {
+	{
+		std::lock_guard lk(_mutex);
+		_locked = false;
+		_steps = _maxSteps;
+	}
 	_cv.notify_all();
 }

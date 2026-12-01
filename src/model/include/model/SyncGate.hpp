@@ -16,17 +16,16 @@ class SyncGate final {
 	std::size_t _maxSteps, _steps;
 
 	bool _locked = false;
-	bool _stopped = false;
 
   public:
 	NO_COPY_MOVE(SyncGate);
 
 	SyncGate(std::size_t maxSteps);
 
-	void setStopToken(std::stop_token stoken) noexcept;
+	void setStopToken(std::stop_token stoken);
 
 	void check();
 
-	void unlock() noexcept;
-	void lock() noexcept;
+	void lock();
+	void unlock();
 };
