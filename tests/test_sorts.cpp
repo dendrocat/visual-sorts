@@ -1,40 +1,10 @@
-#include <atomic>
-#include <exception>
-#include <functional>
 #include <iostream>
-#include <thread>
 
-#include "model/SyncingModel.hpp"
+#include "model/VectorModel.hpp"
 #include "sorts/AlgorithmFactory.hpp"
 #include "sorts/SortingAlgorithm.hpp"
 
-namespace test
-{
-using Algo = sorts::SortingAlgorithm;
-
-void driveWithoutVisuals(SyncingModel& model, const std::function<void()>& action) {
-	std::atomic<bool>  done{ false };
-	std::exception_ptr error;
-
-	std::jthread worker([&] {
-		try {
-			action();
-		}
-		catch (...) {
-			error = std::current_exception();
-		}
-		done.store(true, std::memory_order_release);
-	});
-
-	while (!done.load(std::memory_order_acquire)) {
-		model.lock();
-		model.unlock();
-		std::this_thread::yield();
-	}
-
-	worker.join();
-	if (error) std::rethrow_exception(error);
-}
+using namespace sorts;
 
 bool isSorted(const VectorModel& model) {
 	for (std::size_t i = 0; i < model.size(); ++i)
@@ -42,15 +12,13 @@ bool isSorted(const VectorModel& model) {
 	return true;
 }
 
-bool runCase(Algo& sorter, std::size_t size, const std::string_view& desc) {
-	SyncingModel model{ size, 2000 };
+bool runCase(SortingAlgorithm& sorter, std::size_t size, const std::string_view& desc) {
+	VectorModel model{ size };
 
 	auto s = sorts::AlgorithmFactory::instance().shuffler();
 
-	driveWithoutVisuals(model, [&] {
-		s->sort(model);
-		sorter.sort(model);
-	});
+	s->sort(model);
+	sorter.sort(model);
 
 	if (isSorted(model)) {
 		std::cout << "PASSED: " << desc << "\n";
@@ -63,14 +31,14 @@ bool runCase(Algo& sorter, std::size_t size, const std::string_view& desc) {
 	return false;
 }
 
-int testOne(Algo& sorter) {
+int testOne(sorts::SortingAlgorithm& sorter) {
 	int failures = 0;
 
 	auto name = sorter.info().name;
 	std::cout << name << " testing...\n";
 	for (const auto size : { 2, 4, 5, 6, 10, 512, 1000 }) {
 		std::string desc = std::to_string(size) + " elements";
-		if (!test::runCase(sorter, size, desc)) {
+		if (!runCase(sorter, size, desc)) {
 			++failures;
 			break;
 		}
@@ -85,12 +53,10 @@ int testOne(Algo& sorter) {
 	return 1;
 }
 
-} // namespace test
-
 int main() {
 	std::size_t passed = 0, failed = 0;
 	while (auto sorter = sorts::AlgorithmFactory::instance().next()) {
-		int res = test::testOne(*sorter);
+		int res = testOne(*sorter);
 		passed += 1 - res;
 		failed += res;
 	}
