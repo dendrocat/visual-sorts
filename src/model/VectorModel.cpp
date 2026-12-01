@@ -4,7 +4,8 @@
 #include <numeric>
 #include <utility>
 
-VectorModel::VectorModel(std::size_t size) : _container(size), _markers(size, false) {
+VectorModel::VectorModel(std::size_t size)
+	: _container(size), _markers(size, false), _compares(0), _sets(0), _swaps(0) {
 	std::ranges::iota(_container, 0);
 }
 

@@ -13,6 +13,7 @@ class VectorModel {
 
   public:
 	NO_COPY_MOVE(VectorModel);
+	virtual ~VectorModel() = default;
 
 	VectorModel(std::size_t size);
 
