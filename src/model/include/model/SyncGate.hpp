@@ -13,9 +13,10 @@ class SyncGate final {
 	std::condition_variable_any _cv;
 	std::stop_token             _stoken;
 
-	int _maxSteps, _steps;
+	std::size_t _maxSteps, _steps;
 
 	bool _locked = false;
+	bool _stopped = false;
 
   public:
 	NO_COPY_MOVE(SyncGate);

@@ -7,8 +7,8 @@ Scene::Scene(const visual::VisualType type, const std::size_t vectorSize,
 	: _model(std::make_unique<SyncingModel>(vectorSize, gateSteps)) {
 	_sorting = std::make_unique<SortingManager>(*_model, complexity);
 
-	_stat = std::make_unique<Statistics>(*_model);
-	_visual = VisualizerFactory::instance().create(type, *_model);
+	_stat = std::make_unique<Statistics>(_model->snapshot());
+	_visual = VisualizerFactory::instance().create(type, _model->snapshot());
 }
 
 void Scene::setSize(sf::Vector2u windowSize) {
@@ -23,10 +23,10 @@ void Scene::start() { _sorting->start(); }
 
 void Scene::update() {
 	_model->lock();
+	_model->updateSnapshot();
 	_stat->setSort(_sorting->algorithmName());
 	_stat->update();
 	_visual->update();
-	_model->clearMarkers();
 	_model->unlock();
 }
 

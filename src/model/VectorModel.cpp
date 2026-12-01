@@ -29,12 +29,25 @@ void VectorModel::swap(std::size_t i, std::size_t j) {
 	++_swaps;
 }
 
-int VectorModel::compares() const { return _compares; }
-int VectorModel::sets() const { return _sets; }
-int VectorModel::swaps() const { return _swaps; }
+std::size_t VectorModel::compares() const { return _compares; }
+std::size_t VectorModel::sets() const { return _sets; }
+std::size_t VectorModel::swaps() const { return _swaps; }
+
+void VectorModel::resetMeasures() { _compares = _sets = _swaps = 0; }
 
 bool VectorModel::markered(std::size_t i) const { return _markers[i]; }
 
 void VectorModel::clearMarkers() { std::ranges::fill(_markers, false); }
 
-void VectorModel::resetMeasures() { _compares = _sets = _swaps = 0; }
+void VectorModel::copyTo(VectorModel& other) const {
+	if (other.size() != this->size()) {
+		other._container.resize(this->size());
+		other._markers.resize(this->size());
+	}
+	std::copy(this->_container.begin(), this->_container.end(), other._container.begin());
+	std::copy(this->_markers.begin(), this->_markers.end(), other._markers.begin());
+
+	other._compares = this->_compares;
+	other._sets = this->_sets;
+	other._swaps = this->_swaps;
+}
