@@ -1,6 +1,7 @@
-#include "Complexity.hpp"
-#include "VisualType.hpp"
 #include <gtest/gtest.h>
+
+#include <Complexity.hpp>
+#include <VisualType.hpp>
 
 #include <args/Args.hpp>
 
@@ -126,7 +127,7 @@ struct ArgumentCase {
 
 class ArgumentTest : public ::testing::TestWithParam<ArgumentCase> { };
 
-TEST_P(ArgumentTest, Parses) {
+TEST_P(ArgumentTest, ArgumentCase) {
 	std::vector<const char*> argv;
 	argv.push_back("");
 	for (auto& a : GetParam().args) argv.push_back(a.c_str());

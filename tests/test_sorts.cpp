@@ -1,8 +1,16 @@
+#include <algorithm>
+#include <cctype>
 #include <iostream>
+#include <vector>
 
-#include "model/VectorModel.hpp"
-#include "sorts/AlgorithmFactory.hpp"
-#include "sorts/SortingAlgorithm.hpp"
+#include <gtest/gtest.h>
+
+#include <args/Args.hpp>
+
+#include <model/VectorModel.hpp>
+
+#include <sorts/AlgorithmFactory.hpp>
+#include <sorts/SortingAlgorithm.hpp>
 
 using namespace sorts;
 
@@ -30,36 +38,48 @@ bool runCase(SortingAlgorithm& sorter, std::size_t size, const std::string_view&
 	return false;
 }
 
-int testOne(sorts::SortingAlgorithm& sorter) {
-	int failures = 0;
+bool testOne(sorts::SortingAlgorithm& sorter) {
+	bool success = true;
 
-	auto name = sorter.info().name;
-	std::cout << name << " testing...\n";
 	for (const auto size : { 2, 4, 5, 6, 10, 512, 1000 }) {
 		std::string desc = std::to_string(size) + " elements";
 		if (!runCase(sorter, size, desc)) {
-			++failures;
+			success = false;
 			break;
 		}
 	}
-
-	if (failures == 0) {
-		std::cout << name << ": All tests passed\n";
-		return 0;
-	}
-
-	std::cerr << name << ": " << failures << " test(s) failed\n";
-	return 1;
+	return success;
 }
 
-int main() {
-	std::size_t passed = 0, failed = 0;
-	while (auto sorter = sorts::AlgorithmFactory::instance().next()) {
-		int res = testOne(*sorter);
-		passed += 1 - res;
-		failed += res;
+struct SortCase {
+	std::size_t index;
+	std::string name;
+};
+
+std::vector<SortCase> collectSorters() {
+	std::vector<SortCase> entries;
+
+	auto&       f = AlgorithmFactory::instance();
+	std::size_t idx = 0;
+	while (auto sorter = f.create(idx)) {
+		std::string name{ sorter->info().name };
+		std::replace_if(
+			name.begin(), name.end(),
+			[](unsigned char c) { return !(std::isalnum(c) || c == '_'); }, '_');
+		entries.emplace_back(idx++, name);
 	}
-	std::cout << passed << " passed, " << failed << " failed\n";
-	if (failed > 0) return 1;
-	return 0;
+	return entries;
 }
+
+class SortTest : public ::testing::TestWithParam<SortCase> { };
+
+TEST_P(SortTest, SortCase) {
+	const auto& params = GetParam();
+
+	auto sorter = AlgorithmFactory::instance().create(params.index);
+	ASSERT_NE(sorter, nullptr);
+	EXPECT_EQ(testOne(*sorter), true);
+}
+
+INSTANTIATE_TEST_SUITE_P(Sorts, SortTest, ::testing::ValuesIn(collectSorters()),
+						 [](const auto& info) { return info.param.name; });
