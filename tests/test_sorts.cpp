@@ -21,7 +21,6 @@ bool runCase(SortingAlgorithm& sorter, std::size_t size, const std::string_view&
 	sorter.sort(model);
 
 	if (isSorted(model)) {
-		std::cout << "PASSED: " << desc << "\n";
 		return true;
 	}
 

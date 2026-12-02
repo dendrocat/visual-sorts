@@ -53,7 +53,7 @@ Options ArgsParser::parse(const int argc, const char* argv[]) {
 
 		auto optionSpec = options::findOption(arg);
 		if (optionSpec == nullptr)
-			throw ParseError("Unknown option '" + std::string(arg) + "'");
+			throw ParseError("Unknown option: '" + std::string(arg) + "'");
 
 		if (optionSpec->type == options::Type::Value) {
 			if (i + 1 >= argc || options::findOption(argv[i + 1]))

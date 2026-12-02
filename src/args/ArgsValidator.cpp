@@ -25,7 +25,7 @@ void ArgsValidator::validate(Options& options) {
 	validateRange(options.vectorSize, options::minVectorSize, options::maxVectorSize,
 				  "Array size");
 	validateRange(options.gateSteps, options::minGateSteps, options::maxGateSteps,
-				  "Gate steps");
+				  "Operations per frame");
 
 	validateComplexity(options.complexity);
 }
