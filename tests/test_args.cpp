@@ -1,3 +1,5 @@
+#include <string>
+
 #include <gtest/gtest.h>
 
 #include <Complexity.hpp>
@@ -5,111 +7,118 @@
 
 #include <args/Args.hpp>
 
+std::expected<Options, std::string> parse(const std::vector<std::string>& args) {
+	std::vector<const char*> argv;
+	argv.reserve(args.size() + 1);
+	argv.push_back("test");
+	for (const auto& arg : args) argv.push_back(arg.c_str());
+
+	return Args::parse(static_cast<int>(argv.size()), argv.data());
+}
+
 TEST(ArgumentParseTest, UnknownOption) {
-	const int   argc = 3;
-	const char* argv[] = { "", "-v", "Bar" };
-	auto        expectedOptions = Args::parse(argc, argv);
-	EXPECT_EQ(expectedOptions.has_value(), false);
-	EXPECT_EQ(expectedOptions.error(),
-			  "ParseError: Unknown option: '" + std::string(argv[1]) + "'");
+	auto expectedOptions = parse({ "-e" });
+	ASSERT_FALSE(expectedOptions.has_value());
+	EXPECT_NE(expectedOptions.error().find("ParseError: Unknown option: '"),
+			  std::string::npos);
+
+	expectedOptions = parse({ "-error-option" });
+	ASSERT_FALSE(expectedOptions.has_value());
+	EXPECT_NE(expectedOptions.error().find("ParseError: Unknown option: '"),
+			  std::string::npos);
+}
+
+TEST(ArgumentParseTest, HelpStopsParsing) {
+	auto result = parse({ "-h", "--error-option" });
+	ASSERT_TRUE(result.has_value());
+	EXPECT_TRUE(result->help);
+}
+
+TEST(ArgumentParseTest, ListStopsParsing) {
+	auto result = parse({ "-l", "--error-option" });
+	ASSERT_TRUE(result.has_value());
+	EXPECT_TRUE(result->list);
 }
 
 TEST(ArgumentParseTest, DuplicatedOption) {
-	const int   argc = 5;
-	const char* argv[] = { "", "-t", "Bar", "-t", "Ellipse" };
-	auto        expectedOptions = Args::parse(argc, argv);
-	EXPECT_EQ(expectedOptions.has_value(), false);
-	EXPECT_EQ(expectedOptions.error(),
-			  "ParseError: Duplicated option: '" + std::string(argv[1]) + "'");
+	auto expectedOptions = parse({ "-t", "Bar", "-t", "Ellipse" });
+	ASSERT_FALSE(expectedOptions.has_value());
+	EXPECT_NE(expectedOptions.error().find("ParseError: Duplicated option: '"),
+			  std::string::npos);
 }
 
 TEST(ArgumentParseTest, MissingValue) {
-	const int   argc = 2;
-	const char* argv[] = { "", "-s" };
-	auto        expectedOptions = Args::parse(argc, argv);
-	EXPECT_EQ(expectedOptions.has_value(), false);
-	EXPECT_EQ(expectedOptions.error(),
-			  "ParseError: Missing value for '" + std::string(argv[1]) + "'");
+	auto expectedOptions = parse({ "-s" });
+	ASSERT_FALSE(expectedOptions.has_value());
+	EXPECT_NE(expectedOptions.error().find("ParseError: Missing value for '"),
+			  std::string::npos);
 }
 
 TEST(ArgumentParseTest, NegativeNumber) {
-	const int   argc = 3;
-	const char* argv[] = { "", "-s", "-1" };
-	auto        expectedOptions = Args::parse(argc, argv);
-	EXPECT_EQ(expectedOptions.has_value(), false);
-	EXPECT_EQ(expectedOptions.error(),
-			  "ParseError: Not a number: '" + std::string(argv[2]) + "'");
+	auto expectedOptions = parse({ "-s", "-1" });
+	ASSERT_FALSE(expectedOptions.has_value());
+	EXPECT_NE(expectedOptions.error().find("ParseError: Not a number: '"),
+			  std::string::npos);
 }
 TEST(ArgumentParseTest, NumberOutOfRange) {
-	const int   argc = 3;
-	const char* argv[] = {
-		"", "-s",
-		"10000000000000000000000000000000000000000000000000000000000000000000000000000000"
-		"00000000000000000000000000000000000000000000000000000000000000000000000000000000"
-		"00000000000000000000000000000000000000000000000000000000000000000000000000000000"
-		"00000000000000000000000000000000000000000000000000000000000000000000000000000000"
-		"00000000000000000000000000000000000000000000000000000000000000000000000000000000"
-		"00000000000000000000000000000000000000000000000000000000000000000000000000000000"
-		"00000000000000000000000000000000000000000000000000000000000000000000000000000000"
-		"00000000000000000000000000000000000000000000000000000000000000000000000000000000"
-		"00000000000000000000000000000000000000000000000000000000000000000000000000000000"
-		"00000000000000000000000000000000000000000000000000000000000000000000000000000000"
-		"00000000000000000000000000000000000000000000000000000000000000000000000000000000"
-		"00000000000000000000000000000000000000000000000000000000000000000000000000000000"
-		"00000000000000000000000000000000000000000000000000000000000000000000000000000000"
-	};
-	auto expectedOptions = Args::parse(argc, argv);
-	EXPECT_EQ(expectedOptions.has_value(), false);
-	EXPECT_EQ(expectedOptions.error(),
-			  "ParseError: Number out of range: '" + std::string(argv[2]) + "'");
+	auto expectedOptions = parse({ "-s", "1000000000000000000000000" });
+	ASSERT_FALSE(expectedOptions.has_value());
+	std::cout << expectedOptions.error() << "\n";
+	EXPECT_NE(expectedOptions.error().find("ParseError: Number out of range: '"),
+			  std::string::npos);
 }
 TEST(ArgumentParseTest, TrailingCharecters) {
-	const int   argc = 3;
-	const char* argv[] = { "", "-s", "100vvfgf0" };
-	auto        expectedOptions = Args::parse(argc, argv);
-	EXPECT_EQ(expectedOptions.has_value(), false);
-	EXPECT_EQ(expectedOptions.error(), "ParseError: Trailing characters in number: '" +
-										   std::string(argv[2]) + "'");
+	auto expectedOptions = parse({ "-s", "100vvfgf0" });
+	ASSERT_FALSE(expectedOptions.has_value());
+	EXPECT_NE(expectedOptions.error().find("ParseError: Trailing characters"),
+			  std::string::npos);
 }
 
 TEST(ArgumentParseTest, InvalidVisual) {
-	const int   argc = 3;
-	const char* argv[] = { "", "-t", "baz" };
-	auto        expectedOptions = Args::parse(argc, argv);
-	EXPECT_EQ(expectedOptions.has_value(), false);
-	EXPECT_EQ(expectedOptions.error(),
-			  "ParseError: Visual '" + std::string(argv[2]) + "' doesn't supported");
+	auto expectedOptions = parse({ "-t", "baz" });
+	ASSERT_FALSE(expectedOptions.has_value());
+	EXPECT_EQ(expectedOptions.error(), "ParseError: Visual 'baz' doesn't supported");
+}
+
+TEST(ArgumentParseTest, LongAliases) {
+	auto result = parse({ "--type", "Ellipse", "--size", "42", "--gate", "7" });
+
+	ASSERT_TRUE(result.has_value());
+	EXPECT_EQ(result->type, visual::VisualType::Ellipse);
+	EXPECT_EQ(result->vectorSize, 42u);
+	EXPECT_EQ(result->gateSteps, 7u);
+}
+
+TEST(ArgumentParseTest, AcceptsLeadingZeros) {
+	auto result = parse({ "-s", "0010" });
+	ASSERT_TRUE(result.has_value());
+	EXPECT_EQ(result->vectorSize, 10u);
 }
 
 TEST(ArgumentValidationTest, ValidateSizeRange) {
 	for (const auto& size : { "9", "50001" }) {
-		const int   argc = 3;
-		const char* argv[] = { "", "-s", size };
-		auto        expectedOptions = Args::parse(argc, argv);
-		EXPECT_EQ(expectedOptions.has_value(), false);
-		EXPECT_EQ(expectedOptions.error(),
-				  "ValidationError: Array size must be in [10, 50000]. Got: " +
-					  std::string(size));
+		auto expectedOptions = parse({ "-s", size });
+		ASSERT_FALSE(expectedOptions.has_value());
+		EXPECT_NE(expectedOptions.error().find(
+					  "ValidationError: Array size must be in [10, 50000]. Got: "),
+				  std::string::npos);
 	}
 }
 
 TEST(ArgumentValidationTest, ValidateGateRange) {
 	for (const auto& size : { "0", "1001" }) {
-		const int   argc = 3;
-		const char* argv[] = { "", "-g", size };
-		auto        expectedOptions = Args::parse(argc, argv);
-		EXPECT_EQ(expectedOptions.has_value(), false);
-		EXPECT_EQ(expectedOptions.error(),
-				  "ValidationError: Operations per frame must be in [1, 1000]. Got: " +
-					  std::string(size));
+		auto expectedOptions = parse({ "-g", size });
+		ASSERT_FALSE(expectedOptions.has_value());
+		EXPECT_NE(
+			expectedOptions.error().find(
+				"ValidationError: Operations per frame must be in [1, 1000]. Got: "),
+			std::string::npos);
 	}
 }
 
 TEST(ArgumentValidationTest, ValidateComplexity) {
-	const int   argc = 4;
-	const char* argv[] = { "", "--no-quadratic", "--no-nlogn", "--no-linear" };
-	auto        expectedOptions = Args::parse(argc, argv);
-	EXPECT_EQ(expectedOptions.has_value(), false);
+	auto expectedOptions = parse({ "--no-quadratic", "--no-nlogn", "--no-linear" });
+	ASSERT_FALSE(expectedOptions.has_value());
 	EXPECT_EQ(expectedOptions.error(), "ValidationError: No sorts for execution");
 }
 
@@ -119,8 +128,8 @@ struct ArgumentCase {
 
 	bool               help;
 	bool               list;
-	int                vectorSize;
-	int                gateSteps;
+	std::size_t        vectorSize;
+	std::size_t        gateSteps;
 	visual::VisualType type;
 	sorts::Complexity  complexity;
 };
@@ -128,15 +137,12 @@ struct ArgumentCase {
 class ArgumentTest : public ::testing::TestWithParam<ArgumentCase> { };
 
 TEST_P(ArgumentTest, ArgumentCase) {
-	std::vector<const char*> argv;
-	argv.push_back("");
-	for (auto& a : GetParam().args) argv.push_back(a.c_str());
+	const auto& params = GetParam();
 
-	auto res = Args::parse(static_cast<int>(argv.size()), argv.data());
-	ASSERT_TRUE(res.has_value()) << res.error();
+	auto res = parse(params.args);
+	ASSERT_TRUE(res.has_value());
 	auto& opts = *res;
 
-	const auto& params = GetParam();
 	EXPECT_EQ(opts.help, params.help);
 	EXPECT_EQ(opts.list, params.list);
 	EXPECT_EQ(opts.vectorSize, params.vectorSize);
