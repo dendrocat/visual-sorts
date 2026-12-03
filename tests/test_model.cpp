@@ -1,3 +1,6 @@
+#include <cstddef>
+#include <vector>
+
 #include <gtest/gtest.h>
 
 #include <Random.hpp>
@@ -45,7 +48,7 @@ TEST(ModelTest, Set) {
 		std::size_t idx = random.get(0ul, size - 1);
 		model.set(idx, val);
 		EXPECT_EQ(model.get(idx), val);
-		EXPECT_EQ(model.markered(idx), true);
+		EXPECT_TRUE(model.markered(idx));
 	}
 	EXPECT_EQ(model.sets(), max_actions);
 }
@@ -61,8 +64,8 @@ TEST(ModelTest, Swap) {
 		model.swap(idx1, idx2);
 		EXPECT_EQ(model.get(idx1), val2);
 		EXPECT_EQ(model.get(idx2), val1);
-		EXPECT_EQ(model.markered(idx1), true);
-		EXPECT_EQ(model.markered(idx2), true);
+		EXPECT_TRUE(model.markered(idx1));
+		EXPECT_TRUE(model.markered(idx2));
 	}
 	EXPECT_EQ(model.swaps(), max_actions);
 }
@@ -105,7 +108,7 @@ TEST(ModelTest, Markers) {
 	}
 	for (std::size_t i = 0; i < size; ++i) EXPECT_EQ(model.markered(i), markered[i]);
 	model.clearMarkers();
-	for (std::size_t i = 0; i < size; ++i) EXPECT_EQ(model.markered(i), false);
+	for (std::size_t i = 0; i < size; ++i) EXPECT_FALSE(model.markered(i));
 
 	for (std::size_t i = 0; i < size; ++i) markered[i] = false;
 	actions = max_actions;
@@ -116,5 +119,5 @@ TEST(ModelTest, Markers) {
 	}
 	for (std::size_t i = 0; i < size; ++i) EXPECT_EQ(model.markered(i), markered[i]);
 	model.clearMarkers();
-	for (std::size_t i = 0; i < size; ++i) EXPECT_EQ(model.markered(i), false);
+	for (std::size_t i = 0; i < size; ++i) EXPECT_FALSE(model.markered(i));
 }
