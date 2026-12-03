@@ -26,6 +26,10 @@ add_executable(test_sync test_sync.cpp)
 target_link_libraries(test_sync
 	PRIVATE Includes Model Exceptions GTest::gtest_main Threads::Threads)
 
+add_executable(test_factory test_factory.cpp)
+target_link_libraries(test_factory
+	PRIVATE Model Sorts GTest::gtest_main)
+
 add_executable(test_sorts test_sorts.cpp)
 target_link_libraries(test_sorts
 	PRIVATE Model Sorts GTest::gtest_main)
@@ -35,4 +39,5 @@ gtest_discover_tests(test_args)
 gtest_discover_tests(test_usage)
 gtest_discover_tests(test_model)
 gtest_discover_tests(test_sync)
+gtest_discover_tests(test_factory)
 gtest_discover_tests(test_sorts)

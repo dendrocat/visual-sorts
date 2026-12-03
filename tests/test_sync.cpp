@@ -118,7 +118,7 @@ TEST(SyncingModelTest, ManualLock) {
 	}
 }
 
-TEST(SyncingModelStopTest, StopTokenCanBeSetAfterConstruction) {
+TEST(SyncingModelTest, StopTokenCanBeSetAfterConstruction) {
 	SyncingModel     model{ SIZE, GATE };
 	std::stop_source source;
 
@@ -129,7 +129,7 @@ TEST(SyncingModelStopTest, StopTokenCanBeSetAfterConstruction) {
 	EXPECT_THROW(model.set(0, 43), SortCanceledException);
 }
 
-TEST(SyncingModelStopTest, OperationsThrowAfterStop) {
+TEST(SyncingModelTest, OperationsThrowAfterStop) {
 	SyncingModel     model{ SIZE, GATE };
 	std::stop_source source;
 	model.setStopToken(source.get_token());
