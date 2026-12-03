@@ -14,13 +14,17 @@ add_executable(test_args test_args.cpp)
 target_link_libraries(test_args
 	PRIVATE Includes Args GTest::gtest_main)
 
+add_executable(test_usage test_usage.cpp)
+target_link_libraries(test_usage
+	PRIVATE Args GTest::gtest_main)
+
 add_executable(test_model test_model.cpp)
 target_link_libraries(test_model
 	PRIVATE Includes Model GTest::gtest_main)
 
 add_executable(test_sync test_sync.cpp)
 target_link_libraries(test_sync
-	PRIVATE Includes Model GTest::gtest_main Threads::Threads)
+	PRIVATE Includes Model Exceptions GTest::gtest_main Threads::Threads)
 
 add_executable(test_sorts test_sorts.cpp)
 target_link_libraries(test_sorts
@@ -28,6 +32,7 @@ target_link_libraries(test_sorts
 
 include(GoogleTest)
 gtest_discover_tests(test_args)
+gtest_discover_tests(test_usage)
 gtest_discover_tests(test_model)
 gtest_discover_tests(test_sync)
 gtest_discover_tests(test_sorts)
