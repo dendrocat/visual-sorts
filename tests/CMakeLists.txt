@@ -12,10 +12,15 @@ add_executable(test_args test_args.cpp)
 target_link_libraries(test_args 
 	PRIVATE Includes Args GTest::gtest_main)
 
+add_executable(test_model test_model.cpp)
+target_link_libraries(test_model 
+	PRIVATE Includes Model GTest::gtest_main)
+
 add_executable(test_sorts test_sorts.cpp)
 target_link_libraries(test_sorts 
-	PRIVATE Includes Args Model Sorts GTest::gtest_main)
+	PRIVATE Model Sorts GTest::gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(test_args)
+gtest_discover_tests(test_model)
 gtest_discover_tests(test_sorts)
