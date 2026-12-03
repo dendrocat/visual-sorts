@@ -7,80 +7,88 @@
 
 #include <model/VectorModel.hpp>
 
-const std::size_t size = 100;
-const std::size_t max_actions = 10;
+class ModelTest : public ::testing::Test {
+  protected:
+	static constexpr std::size_t SIZE = 100;
+	static constexpr std::size_t MAX_ACTIONS = 10;
 
-TEST(ModelTest, Size) {
-	VectorModel model{ size };
-	EXPECT_EQ(model.size(), size);
+	Random      random;
+	std::size_t randomIndex() { return random.get(0ul, SIZE - 1); }
+
+	void expectMarkers(const VectorModel& model, const std::vector<bool>& markers) {
+		for (std::size_t i = 0; i < model.size(); ++i)
+			EXPECT_EQ(model.markered(i), markers[i]);
+	}
+};
+
+TEST_F(ModelTest, Size) {
+	VectorModel model{ SIZE };
+	EXPECT_EQ(model.size(), SIZE);
 }
 
-TEST(ModelTest, Get) {
-	Random      random;
-	VectorModel model{ size };
-	std::size_t tries = 10;
-	while (tries-- > 0) {
-		int val = random.get(0ul, size - 1);
-		EXPECT_EQ(model.get(val), val);
+TEST_F(ModelTest, InitialContents) {
+	for (const std::size_t size : { 1u, 2u, 16u, 256u }) {
+		VectorModel model{ size };
+		ASSERT_EQ(model.size(), size);
+		for (std::size_t i = 0; i < size; ++i) {
+			EXPECT_EQ(model.get(i), static_cast<int>(i));
+		}
 	}
 }
 
-TEST(ModelTest, Compare) {
-	Random      random;
-	VectorModel model{ size };
-	std::size_t tries = max_actions;
-	while (tries-- > 0) {
-		std::size_t idx1 = random.get(0ul, size - 1);
-		std::size_t idx2 = random.get(0ul, size - 1);
+TEST_F(ModelTest, Get) {
+	VectorModel model{ SIZE };
+	for (std::size_t i = 0; i < MAX_ACTIONS; ++i) {
+		const auto idx = randomIndex();
+		EXPECT_EQ(model.get(idx), static_cast<int>(idx));
+	}
+}
+
+TEST_F(ModelTest, CompareReturnsLess) {
+	VectorModel model{ SIZE };
+	for (std::size_t i = 0; i < MAX_ACTIONS; ++i) {
+		auto idx1 = randomIndex(), idx2 = randomIndex();
 		if (idx2 < idx1) std::swap(idx1, idx2);
+
 		auto val1 = model.get(idx1), val2 = model.get(idx2);
 		EXPECT_EQ(model.compare(val1, val2), val1 < val2);
 	}
-	EXPECT_EQ(model.compares(), max_actions);
 }
 
-TEST(ModelTest, Set) {
-	Random      random;
-	VectorModel model{ size };
-	std::size_t tries = max_actions;
-	while (tries-- > 0) {
-		int         val = random.get(0ul, size);
-		std::size_t idx = random.get(0ul, size - 1);
-		model.set(idx, val);
-		EXPECT_EQ(model.get(idx), val);
+TEST_F(ModelTest, SetChangesValue) {
+	VectorModel model{ SIZE };
+	for (std::size_t i = 0; i < MAX_ACTIONS; ++i) {
+		const auto idx = randomIndex();
+		model.set(idx, -100);
+
+		EXPECT_EQ(model.get(idx), -100);
 		EXPECT_TRUE(model.markered(idx));
 	}
-	EXPECT_EQ(model.sets(), max_actions);
 }
 
-TEST(ModelTest, Swap) {
-	Random      random;
-	VectorModel model{ size };
-	std::size_t tries = max_actions;
-	while (tries-- > 0) {
-		std::size_t idx1 = random.get(0ul, size - 1);
-		std::size_t idx2 = random.get(0ul, size - 1);
-		auto        val1 = model.get(idx1), val2 = model.get(idx2);
+TEST_F(ModelTest, SwapExchangesValues) {
+	VectorModel model{ SIZE };
+	for (std::size_t i = 0; i < MAX_ACTIONS; ++i) {
+		const auto idx1 = randomIndex(), idx2 = randomIndex();
+		const auto val1 = model.get(idx1), val2 = model.get(idx2);
 		model.swap(idx1, idx2);
+
 		EXPECT_EQ(model.get(idx1), val2);
 		EXPECT_EQ(model.get(idx2), val1);
 		EXPECT_TRUE(model.markered(idx1));
 		EXPECT_TRUE(model.markered(idx2));
 	}
-	EXPECT_EQ(model.swaps(), max_actions);
 }
 
-TEST(ModelTest, Measures) {
-	Random      random;
-	std::size_t remaining = max_actions;
+TEST_F(ModelTest, Measures) {
 	std::size_t compares = 0, sets = 0, swaps = 0;
-	VectorModel model{ size };
-	while (remaining-- > 0) {
-		auto idx1 = random.get(0ul, size - 1), idx2 = random.get(0ul, size - 1);
+	VectorModel model{ SIZE };
+	for (std::size_t i = 0; i < MAX_ACTIONS; ++i) {
+		const auto idx1 = randomIndex(), idx2 = randomIndex();
 		++compares;
 		if (model.compare(model.get(idx1), model.get(idx2))) {
 			++sets;
-			model.set(idx1, random.get(-100, 100));
+			model.set(idx1, SIZE);
 		}
 		else {
 			++swaps;
@@ -96,28 +104,43 @@ TEST(ModelTest, Measures) {
 	EXPECT_EQ(model.swaps(), 0);
 }
 
-TEST(ModelTest, Markers) {
-	Random            random;
-	std::vector<bool> markered(size, false);
-	VectorModel       model{ size };
-	std::size_t       actions = max_actions;
-	while (actions-- > 0) {
-		auto idx1 = random.get(0ul, size - 1);
-		markered[idx1] = true;
-		model.set(idx1, size);
+TEST_F(ModelTest, MarkersSet) {
+	VectorModel       model{ SIZE };
+	std::vector<bool> markered(SIZE, false);
+	for (std::size_t i = 0; i < MAX_ACTIONS; ++i) {
+		const auto idx = randomIndex();
+		markered[idx] = true;
+		model.set(idx, SIZE);
 	}
-	for (std::size_t i = 0; i < size; ++i) EXPECT_EQ(model.markered(i), markered[i]);
-	model.clearMarkers();
-	for (std::size_t i = 0; i < size; ++i) EXPECT_FALSE(model.markered(i));
+	expectMarkers(model, markered);
+}
 
-	for (std::size_t i = 0; i < size; ++i) markered[i] = false;
-	actions = max_actions;
-	while (actions-- > 0) {
-		auto idx1 = random.get(0ul, size - 1), idx2 = random.get(0ul, size - 1);
+TEST_F(ModelTest, MarkersSwap) {
+	VectorModel       model{ SIZE };
+	std::vector<bool> markered(SIZE, false);
+	for (std::size_t i = 0; i < MAX_ACTIONS; ++i) {
+		const auto idx1 = randomIndex(), idx2 = randomIndex();
 		markered[idx1] = markered[idx2] = true;
 		model.swap(idx1, idx2);
 	}
-	for (std::size_t i = 0; i < size; ++i) EXPECT_EQ(model.markered(i), markered[i]);
+	expectMarkers(model, markered);
+}
+
+TEST_F(ModelTest, MarkersDrop) {
+	VectorModel       model{ SIZE };
+	std::vector<bool> markered(SIZE, false);
+	for (std::size_t i = 0; i < MAX_ACTIONS; ++i) {
+		const auto idx = randomIndex();
+		markered[idx] = true;
+		model.set(idx, SIZE);
+	}
+	for (std::size_t i = 0; i < MAX_ACTIONS; ++i) {
+		const auto idx1 = randomIndex(), idx2 = randomIndex();
+		markered[idx1] = markered[idx2] = true;
+		model.swap(idx1, idx2);
+	}
+	expectMarkers(model, markered);
+
 	model.clearMarkers();
-	for (std::size_t i = 0; i < size; ++i) EXPECT_FALSE(model.markered(i));
+	for (std::size_t i = 0; i < model.size(); ++i) EXPECT_FALSE(model.markered(i));
 }
