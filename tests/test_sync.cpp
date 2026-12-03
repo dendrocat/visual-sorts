@@ -17,7 +17,7 @@ void wait() { std::this_thread::sleep_for(std::chrono::milliseconds(50)); }
 
 TEST(GateTest, CountLock) {
 	SyncGate     gate{ GATE };
-	std::size_t  cnt = 0;
+	std::atomic<std::size_t>  cnt = 0;
 	std::jthread t([&gate, &cnt]() {
 		auto actions = 2 * GATE;
 		while (actions-- > 0) {
@@ -43,6 +43,7 @@ TEST(SyncingModelTest, CountLock) {
 		for (const std::size_t idx : s) model.set(idx, CHECKER);
 	});
 	wait();
+	model.lock();
 	std::size_t cnt_changed = 0;
 	for (std::size_t i = 0; i < SIZE; ++i) cnt_changed += model.markered(i);
 	EXPECT_EQ(cnt_changed, GATE);

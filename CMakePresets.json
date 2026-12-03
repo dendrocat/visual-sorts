@@ -48,5 +48,9 @@
 		{ "name": "asan", "configurePreset": "asan" },
 		{ "name": "tsan", "configurePreset": "tsan" }
 	],
-	"testPresets": [{ "name": "debug", "configurePreset": "debug" }]
+	"testPresets": [
+		{ "name": "debug", "configurePreset": "debug" },
+		{ "name": "asan", "configurePreset": "asan" },
+		{ "name": "tsan", "configurePreset": "tsan" }
+	]
 }
