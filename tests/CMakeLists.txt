@@ -1,3 +1,4 @@
+find_package(SFML 3 REQUIRED COMPONENTS Graphics)
 find_package(Threads REQUIRED)
 
 include(FetchContent)
@@ -34,6 +35,10 @@ add_executable(test_sorts test_sorts.cpp)
 target_link_libraries(test_sorts
 	PRIVATE Model Sorts GTest::gtest_main)
 
+add_executable(test_visual test_visual.cpp)
+target_link_libraries(test_visual
+	PRIVATE Includes Model Visual SFML::Graphics GTest::gtest_main)
+
 include(GoogleTest)
 gtest_discover_tests(test_args)
 gtest_discover_tests(test_usage)
@@ -41,3 +46,4 @@ gtest_discover_tests(test_model)
 gtest_discover_tests(test_sync)
 gtest_discover_tests(test_factory)
 gtest_discover_tests(test_sorts)
+gtest_discover_tests(test_visual)
