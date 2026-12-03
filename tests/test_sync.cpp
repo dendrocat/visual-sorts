@@ -6,6 +6,8 @@
 
 #include <Random.hpp>
 
+#include <SortCanceledException.hpp>
+
 #include <model/SyncingModel.hpp>
 
 constexpr std::size_t SIZE = 100;
@@ -16,33 +18,71 @@ constexpr int CHECKER = -100;
 void wait() { std::this_thread::sleep_for(std::chrono::milliseconds(50)); }
 
 TEST(GateTest, CountLock) {
+	std::atomic<std::size_t> cnt = 0;
+
 	SyncGate     gate{ GATE };
-	std::atomic<std::size_t>  cnt = 0;
 	std::jthread t([&gate, &cnt]() {
 		auto actions = 2 * GATE;
 		while (actions-- > 0) {
 			gate.check();
-			++cnt;
+			cnt.fetch_add(1);
 		}
 	});
 	wait();
-	EXPECT_EQ(cnt, GATE);
+	EXPECT_EQ(cnt.load(), GATE);
+
 	gate.unlock();
 	t.join();
-	EXPECT_EQ(cnt, 2 * GATE);
+	EXPECT_EQ(cnt.load(), 2 * GATE);
+}
+
+TEST(GateTest, ThrowsWhenStopped) {
+	SyncGate         gate{ GATE };
+	std::stop_source source;
+	gate.setStopToken(source.get_token());
+
+	source.request_stop();
+	EXPECT_THROW(gate.check(), SortCanceledException);
+}
+
+TEST(GateTest, StopUnblockCheck) {
+	SyncGate         gate{ 1 };
+	std::stop_source source;
+	gate.setStopToken(source.get_token());
+
+	gate.check();
+
+	std::atomic<bool> canceled{ false };
+
+	std::jthread thread{ [&gate, &canceled] {
+		try {
+			gate.check();
+		}
+		catch (const SortCanceledException&) {
+			canceled.store(true);
+		}
+	} };
+	wait();
+	EXPECT_FALSE(canceled.load());
+
+	source.request_stop();
+	thread.join();
+
+	EXPECT_TRUE(canceled.load());
 }
 
 TEST(SyncingModelTest, CountLock) {
-	SyncingModel model{ SIZE, GATE };
-	Random       random;
+	Random random;
 
 	std::unordered_set<std::size_t> s;
 	while (s.size() < 2 * GATE) s.insert(random.get(0ul, SIZE - 1));
 
+	SyncingModel model{ SIZE, GATE };
 	std::jthread t([&model, &s]() {
 		for (const std::size_t idx : s) model.set(idx, CHECKER);
 	});
 	wait();
+
 	model.lock();
 	std::size_t cnt_changed = 0;
 	for (std::size_t i = 0; i < SIZE; ++i) cnt_changed += model.markered(i);
@@ -55,19 +95,20 @@ TEST(SyncingModelTest, CountLock) {
 	EXPECT_EQ(cnt_changed, 2 * GATE);
 }
 
-TEST(SyncingModelTest, Lock) {
-	SyncingModel model{ SIZE, GATE };
-	Random       random;
+TEST(SyncingModelTest, ManualLock) {
+	Random random;
 
 	std::unordered_set<std::size_t> s;
 	while (s.size() < GATE) s.insert(random.get(0ul, SIZE - 1));
 
+	SyncingModel model{ SIZE, GATE };
 	model.lock();
 	std::jthread t([&model, &s]() {
 		for (const std::size_t idx : s) model.set(idx, CHECKER);
 	});
 	wait();
 	for (std::size_t i = 0; i < SIZE; ++i) EXPECT_FALSE(model.markered(i));
+
 	model.unlock();
 	t.join();
 	for (std::size_t i = 0; i < SIZE; ++i) {
@@ -75,4 +116,27 @@ TEST(SyncingModelTest, Lock) {
 		if (s.contains(i)) expected_marker = true;
 		EXPECT_EQ(model.markered(i), expected_marker);
 	}
+}
+
+TEST(SyncingModelStopTest, StopTokenCanBeSetAfterConstruction) {
+	SyncingModel     model{ SIZE, GATE };
+	std::stop_source source;
+
+	model.setStopToken(source.get_token());
+	EXPECT_NO_THROW(model.set(0, 42));
+
+	source.request_stop();
+	EXPECT_THROW(model.set(0, 43), SortCanceledException);
+}
+
+TEST(SyncingModelStopTest, OperationsThrowAfterStop) {
+	SyncingModel     model{ SIZE, GATE };
+	std::stop_source source;
+	model.setStopToken(source.get_token());
+
+	source.request_stop();
+
+	EXPECT_THROW((void)model.compare(1, 2), SortCanceledException);
+	EXPECT_THROW(model.set(0, 42), SortCanceledException);
+	EXPECT_THROW(model.swap(0, 1), SortCanceledException);
 }
