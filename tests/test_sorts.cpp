@@ -1,6 +1,6 @@
 #include <algorithm>
 #include <cctype>
-#include <iostream>
+#include <functional>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -13,40 +13,54 @@
 using namespace sorts;
 
 bool isSorted(const VectorModel& model) {
-	for (std::size_t i = 0; i < model.size(); ++i)
-		if (model.get(i) != static_cast<int>(i)) return false;
+	for (std::size_t i = 1; i < model.size(); ++i)
+		if (model.get(i - 1) > model.get(i)) return false;
 	return true;
 }
 
-bool runCase(SortingAlgorithm& sorter, std::size_t size, const std::string_view& desc) {
+void noShuffle(VectorModel& model) {
+	for (std::size_t i = 0; i < model.size(); ++i) model.set(i, i);
+}
+
+void decreasingOrder(VectorModel& model) {
+	for (std::size_t i = 0; i < model.size(); ++i) model.set(i, model.size() - 1 - i);
+}
+
+void constOrder(VectorModel& model) {
+	for (std::size_t i = 0; i < model.size(); ++i) model.set(i, model.size());
+}
+
+std::string dump(const VectorModel& model) {
+	std::string s{ std::to_string(model.size()) + " elements\n" };
+	for (std::size_t i = 0; i < model.size(); ++i)
+		s += std::to_string(model.get(i)) + " ";
+	return s;
+}
+
+bool runCase(SortingAlgorithm& sorter, std::size_t size) {
 	VectorModel model{ size };
 
 	auto s = sorts::AlgorithmFactory::instance().shuffler();
 
-	s->sort(model);
-	sorter.sort(model);
+	const std::array<std::function<void(VectorModel&)>, 4> shuffles = {
+		[&s](VectorModel& m) { s->sort(m); }, noShuffle, decreasingOrder, constOrder
+	};
 
-	if (isSorted(model)) {
-		return true;
+	bool sorted = false;
+	for (const auto& shuffle : shuffles) {
+		shuffle(model);
+		sorter.sort(model);
+		sorted = isSorted(model);
+		EXPECT_TRUE(sorted) << dump(model);
+		if (!sorted) return false;
 	}
-
-	std::cerr << "FAILED: " << desc << ", size = " << size << "\n  got: ";
-	for (std::size_t i = 0; i < model.size(); ++i) std::cerr << model.get(i) << ' ';
-	std::cerr << '\n';
-	return false;
+	return true;
 }
 
-bool testOne(sorts::SortingAlgorithm& sorter) {
-	bool success = true;
-
+void testOne(sorts::SortingAlgorithm& sorter) {
 	for (const auto size : { 2, 4, 5, 6, 10, 512, 1000 }) {
-		std::string desc = std::to_string(size) + " elements";
-		if (!runCase(sorter, size, desc)) {
-			success = false;
-			break;
-		}
+		if (!runCase(sorter, size)) return;
 	}
-	return success;
 }
 
 struct SortCase {
@@ -76,7 +90,7 @@ TEST_P(SortTest, SortCase) {
 
 	auto sorter = AlgorithmFactory::instance().create(params.index);
 	ASSERT_NE(sorter, nullptr);
-	EXPECT_EQ(testOne(*sorter), true);
+	testOne(*sorter);
 }
 
 INSTANTIATE_TEST_SUITE_P(Sorts, SortTest, ::testing::ValuesIn(collectSorters()),
