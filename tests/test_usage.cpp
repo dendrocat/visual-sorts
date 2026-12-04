@@ -26,6 +26,8 @@ TEST(UsageTest, HelpContainsOptions) {
 	EXPECT_NE(output.find("--type"), std::string::npos);
 	EXPECT_NE(output.find("--size"), std::string::npos);
 	EXPECT_NE(output.find("--gate"), std::string::npos);
+	EXPECT_NE(output.find("--no-linear"), std::string::npos);
+	EXPECT_NE(output.find("--no-nlogn"), std::string::npos);
 	EXPECT_NE(output.find("--no-quadratic"), std::string::npos);
 	EXPECT_NE(output.find("Bar"), std::string::npos);
 }

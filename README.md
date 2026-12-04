@@ -88,6 +88,7 @@ Program can be tested with different cmake presets:
 - `asan` (address and UB sanitizing)
 
 Example for `debug` preset:
+
 ```bash
 cmake --preset debug
 cmake --build --preset debug
@@ -98,14 +99,16 @@ ctest --preset debug
 
 The main parameters are set through CLI arguments:
 
-| Argument      | Meaning                                         |
-| ------------- | ----------------------------------------------- |
-| `-h, --help`  | Show help                                       |
-| `-l, --list`  | Show available visualization types              |
-| `-t, --type`  | Set visualization type (default: `bar`)         |
-| `-s, --size`  | Set array size [10, 100000] (default: 1000)     |
-| `-g, --gate`  | Set operations per frame [1, 1000] (default: 5) |
-| `--quadratic` | Enable quadratic sorts (default: `false`)       |
+| Argument         | Meaning                                         |
+| ---------------- | ----------------------------------------------- |
+| `-h, --help`     | Show help                                       |
+| `-l, --list`     | Show available visualization types              |
+| `-t, --type`     | Set visualization type (default: `bar`)         |
+| `-s, --size`     | Set array size [10, 50000] (default: 1000)      |
+| `-g, --gate`     | Set operations per frame [1, 1000] (default: 5) |
+| `--no-linear`    | Disable linear sorts                            |
+| `--no-nlogn `    | Disable logarithm sorts                         |
+| `--no-quadratic` | Disable quadratic sorts                         |
 
 ## Architecture
 
