@@ -1,22 +1,13 @@
 #include "ArgsParser.hpp"
 
-#include <args/ArgsErrors.hpp>
-
-#include "options.hpp"
-#include "visual.hpp"
-
 #include <charconv>
 #include <string>
 #include <unordered_set>
 
-Options ArgsParser::getDefaults() {
-	return Options{ .help = false,
-					.list = false,
-					.vectorSize = options::defaultVectorSize,
-					.gateSteps = options::defaultGateSteps,
-					.type = options::defaultType,
-					.complexity = options::defaultComplexity };
-}
+#include "ArgsErrors.hpp"
+
+#include "OptionSpec.hpp"
+#include "VisualNames.hpp"
 
 visual::VisualType ArgsParser::parseType(std::string_view sv) {
 	visual::VisualType type;
@@ -39,53 +30,52 @@ std::size_t ArgsParser::parseSizeT(std::string_view sv) {
 }
 
 Options ArgsParser::parse(const int argc, const char* argv[]) {
-	Options options = getDefaults();
+	Options options;
 
-	std::unordered_set<options::Sense> was;
-	auto once = [&was](const options::Sense& sense, const std::string_view sv) {
-		if (was.contains(sense))
-			throw ParseError("Duplicated option: '" + std::string(sv) + "'");
-		was.insert(sense);
+	std::unordered_set<args::OptionId> seen;
+	auto once = [&seen](const args::OptionId id, const std::string_view name) {
+		if (!seen.insert(id).second)
+			throw ParseError("Duplicated option: '" + std::string(name) + "'");
 	};
 
 	for (int i = 1; i < argc; ++i) {
 		const std::string_view arg = argv[i];
 
-		auto optionSpec = options::findOption(arg);
-		if (optionSpec == nullptr)
+		const auto* spec = args::findOption(arg);
+		if (spec == nullptr)
 			throw ParseError("Unknown option: '" + std::string(arg) + "'");
 
-		if (optionSpec->type == options::Type::Value) {
-			if (i + 1 >= argc || options::findOption(argv[i + 1]))
+		if (spec->kind == args::OptionKind::Value) {
+			if (i + 1 >= argc || args::findOption(argv[i + 1]) != nullptr)
 				throw ParseError("Missing value for '" + std::string(arg) + "'");
 			++i;
 		}
 
-		once(optionSpec->sense, arg);
+		once(spec->id, arg);
 
-		switch (optionSpec->sense) {
-		case options::Sense::Help:
+		switch (spec->id) {
+		case args::OptionId::Help:
 			options.help = true;
 			break;
-		case options::Sense::List:
+		case args::OptionId::List:
 			options.list = true;
 			break;
-		case options::Sense::NoLinear:
+		case args::OptionId::NoLinear:
 			options.complexity &= ~sorts::Complexity::Linear;
 			break;
-		case options::Sense::NoNLogN:
+		case args::OptionId::NoNLogN:
 			options.complexity &= ~sorts::Complexity::NLogN;
 			break;
-		case options::Sense::NoQuad:
+		case args::OptionId::NoQuad:
 			options.complexity &= ~sorts::Complexity::Quad;
 			break;
-		case options::Sense::Type:
+		case args::OptionId::Type:
 			options.type = parseType(argv[i]);
 			break;
-		case options::Sense::Size:
+		case args::OptionId::Size:
 			options.vectorSize = parseSizeT(argv[i]);
 			break;
-		case options::Sense::Gate:
+		case args::OptionId::Gate:
 			options.gateSteps = parseSizeT(argv[i]);
 			break;
 		}

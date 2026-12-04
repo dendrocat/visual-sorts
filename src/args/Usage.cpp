@@ -7,17 +7,19 @@
 #include <string>
 #include <string_view>
 
-#include "options.hpp"
-#include "visual.hpp"
+#include <args/Options.hpp>
+
+#include "OptionSpec.hpp"
+#include "VisualNames.hpp"
 
 void Usage::help() noexcept {
 	constexpr std::size_t W = 28;
 
-	auto left = [](const options::OptionSpec& spec) {
+	auto left = [](const args::OptionSpec& spec) {
 		std::string s;
-		if (spec.shortName) s += spec.shortName;
-		if (spec.shortName && spec.longName) s += ", ";
-		if (spec.longName) s += spec.longName;
+		if (!spec.shortName.empty()) s += spec.shortName;
+		if (!spec.shortName.empty() && !spec.longName.empty()) s += ", ";
+		if (!spec.longName.empty()) s += spec.longName;
 		return s;
 	};
 	auto row = [](std::string_view left, std::string_view right) {
@@ -25,18 +27,18 @@ void Usage::help() noexcept {
 	};
 	std::cout << "Usage: visual-sort\n";
 	std::cout << "Options:\n";
-	for (const auto& spec : options::specs) row(left(spec), spec.desc);
+	for (const auto& spec : args::specs) row(left(spec), spec.description);
 
 	std::cout << "\nExample:\n";
 	std::cout << "  visual-sort ";
-	auto type = options::findOption(options::Sense::Type);
-	std::cout << std::format("{} {}", type->shortName,
-							 visual::nameOf(options::defaultType))
+	Options options;
+	auto    type = args::findOption(args::OptionId::Type);
+	std::cout << std::format("{} {}", type->shortName, visual::nameOf(options.type))
 			  << " ";
-	auto size = options::findOption(options::Sense::Size);
-	std::cout << size->shortName << " " << options::defaultVectorSize << " ";
-	auto gate = options::findOption(options::Sense::Gate);
-	std::cout << gate->shortName << " " << options::defaultGateSteps << "\n";
+	auto size = args::findOption(args::OptionId::Size);
+	std::cout << size->shortName << " " << options.vectorSize << " ";
+	auto gate = args::findOption(args::OptionId::Gate);
+	std::cout << gate->shortName << " " << options.gateSteps << "\n";
 }
 
 void Usage::list() noexcept {

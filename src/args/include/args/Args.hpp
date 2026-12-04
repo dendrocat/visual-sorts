@@ -5,11 +5,11 @@
 
 #include <macroses.hpp>
 
-#include <Options.hpp>
+#include <args/Options.hpp>
 
 class Args final {
   public:
 	NO_CREATE(Args);
 
-	static std::expected<Options, std::string> parse(const int argc, const char* argv[]);
+	static std::expected<Options, std::string> parse(int argc, const char* argv[]);
 };

@@ -6,17 +6,19 @@
 #include <macroses.hpp>
 
 #include <Complexity.hpp>
-#include <Options.hpp>
+
+#include <args/Options.hpp>
 
 class ArgsValidator final {
+  private:
 	template <std::integral TNum>
-	static void validateRange(const TNum& check, const TNum minValue, const TNum maxValue,
-							  const std::string_view name);
+	static void validateRange(TNum check, TNum minValue, TNum maxValue,
+							  std::string_view name);
 
-	static void validateComplexity(const sorts::Complexity& complexity);
+	static void validateComplexity(sorts::Complexity complexity);
 
   public:
 	NO_CREATE(ArgsValidator);
 
-	static void validate(Options& options);
+	static void validate(const Options& options);
 };
