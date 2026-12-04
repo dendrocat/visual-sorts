@@ -13,7 +13,7 @@ class VectorModel {
 
   public:
 	NO_COPY_MOVE(VectorModel);
-	virtual ~VectorModel() = default;
+	DEFAULT_VIRTUAL_DESTRUCTOR(VectorModel);
 
 	VectorModel(std::size_t size);
 

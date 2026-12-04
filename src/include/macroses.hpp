@@ -19,6 +19,8 @@
 
 #define DEFAULT_CONSTRUCTOR(Type) Type() = default
 
+#define DEFAULT_VIRTUAL_DESTRUCTOR(Type) virtual ~Type() = default
+
 #define NO_CREATE(Type) \
 	Type() = delete;    \
 	NO_COPY_MOVE(Type)

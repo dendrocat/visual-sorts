@@ -25,6 +25,8 @@ class VectorVisualizer : public sf::Drawable {
 
   public:
 	VectorVisualizer(const VectorModel& model);
+	NO_COPY_MOVE(VectorVisualizer);
+	DEFAULT_VIRTUAL_DESTRUCTOR(VectorVisualizer);
 
 	void setSize(const sf::Vector2f& size);
 	void setPosition(const sf::Vector2f& position);
@@ -32,7 +34,4 @@ class VectorVisualizer : public sf::Drawable {
 	virtual void update() = 0;
 
 	void draw(sf::RenderTarget& target, sf::RenderStates states) const final;
-
-	virtual ~VectorVisualizer() = default;
-	NO_COPY_MOVE(VectorVisualizer);
 };

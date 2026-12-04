@@ -19,9 +19,9 @@ struct AlgorithmInfo {
 
 class SortingAlgorithm {
   public:
-	SortingAlgorithm() = default;
+	DEFAULT_CONSTRUCTOR(SortingAlgorithm);
 	NO_COPY_MOVE(SortingAlgorithm);
-	virtual ~SortingAlgorithm() = default;
+	DEFAULT_VIRTUAL_DESTRUCTOR(SortingAlgorithm);
 
 	[[nodiscard]] virtual const AlgorithmInfo& info() const noexcept = 0;
 
