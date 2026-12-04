@@ -35,7 +35,7 @@ inline constexpr OptionSpec specs[] = {
 	{ Type::Flag,  "-h",    "--help",         Sense::Help,     "Show this help"                        },
 	{ Type::Flag,  "-l",    "--list",         Sense::List,     "Show available visualisation types"    },
 
-	{ Type::Value, "-t",    "--type",         Sense::Type,     "Set visualisation type (default: bar)" },
+	{ Type::Value, "-t",    "--type",         Sense::Type,     "Set visualisation type (default: Bar)" },
 	{ Type::Value, "-s",    "--size",         Sense::Size,
 	 "Set array size [10, 50000] (default: 1000)"                                                      },
 	{ Type::Value, "-g",    "--gate",         Sense::Gate,

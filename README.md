@@ -81,32 +81,34 @@ cmake --build --preset debug --target main
 
 ## Tests
 
-> CTest is planned.
+Program can be tested with different cmake presets:
 
-The tests verify that the sorting algorithm specified via the `using Sorter` directive
-at the beginning of `namespace test` works correctly on arrays of different sizes
-(from 2 to 1,000 elements). The sorter runs in a separate thread without visualization,
-and synchronization does not block its execution.
+- `debug`
+- `tsan` (thread sanitizing)
+- `asan` (address and UB sanitizing)
+
+Example for `debug` preset:
 
 ```bash
 cmake --preset debug
-cmake --build --preset debug --target test
-
-./build/debug/test
+cmake --build --preset debug
+ctest --preset debug
 ```
 
 ## Configuration
 
 The main parameters are set through CLI arguments:
 
-| Argument      | Meaning                                         |
-| ------------- | ----------------------------------------------- |
-| `-h, --help`  | Show help                                       |
-| `-l, --list`  | Show available visualization types              |
-| `-t, --type`  | Set visualization type (default: `bar`)         |
-| `-s, --size`  | Set array size [10, 100000] (default: 1000)     |
-| `-o, --ops`   | Set operations per frame [1, 1000] (default: 5) |
-| `--quadratic` | Enable quadratic sorts (default: `false`)       |
+| Argument         | Meaning                                         |
+| ---------------- | ----------------------------------------------- |
+| `-h, --help`     | Show help                                       |
+| `-l, --list`     | Show available visualization types              |
+| `-t, --type`     | Set visualization type (default: `bar`)         |
+| `-s, --size`     | Set array size [10, 50000] (default: 1000)      |
+| `-g, --gate`     | Set operations per frame [1, 1000] (default: 5) |
+| `--no-linear`    | Disable linear sorts                            |
+| `--no-nlogn `    | Disable logarithm sorts                         |
+| `--no-quadratic` | Disable quadratic sorts                         |
 
 ## Architecture
 
@@ -135,7 +137,7 @@ src/
 │ └── SyncingModel              # facade over VectorModel and SyncGate
 ├── sorts/
 │ ├── SortingAlgorithm.hpp      # algorithm interface
-│ ├── AlgorithmFactory          # algorithm registry
+│ ├── AlgorithmFactory          # algorithm factory
 │ ├── Shuffler                  # Fisher–Yates shuffling
 │ └── *Sort.hpp                 # algorithm implementations
 ├── visual/
@@ -148,7 +150,13 @@ src/
 ├── SortingManager              # thread, shuffling, and algorithm execution
 └── Scene                       # scene displayed while the application is running
 tests/
-└── test.cpp                    # sorting tests
+├── test_args.cpp               # test parsing and validating arguments
+├── test_usage.cpp              # test usage of program
+├── test_model.cpp              # test wrapper of vector
+├── test_sync.cpp               # test multithreading
+├── test_factory.cpp            # test algorithm factory
+├── test_sorts.cpp              # test every sort in algorithm factory
+└── test_visual.cpp             # test visualizers and their factory
 ```
 
 ### How it works
@@ -202,9 +210,9 @@ _registry.push_back(ENTRY_CREATOR(MySort));
 
 ```cpp
 #define VISUAL_TYPES(X) \
-X(Bar)              \
-X(Ellipse)          \
-X(MyVisual)
+    X(Bar)              \
+    X(Ellipse)          \
+    X(MyVisual)
 ```
 
 4. Register the visualization in `src/visual/VisualizerFactory.cpp`:
