@@ -2,8 +2,8 @@
 
 #include <cstddef>
 
-#include "Complexity.hpp"
-#include "VisualType.hpp"
+#include <Complexity.hpp>
+#include <VisualType.hpp>
 
 struct Options {
 	bool help = false;

@@ -118,19 +118,22 @@ src/
 ├── include/
 │ ├── macroses.hpp              # project-wide macros
 │ ├── Random.hpp                # wrapper around std::mt19937
-│ ├── Options.hpp               # structure with all available CLI arguments
 │ ├── Complexity.hpp            # enum flags with all available sorting complexities
 │ └── VisualType.hpp            # enum with all available visualization types
 ├── exceptions/
-│ └── SortCanceledException.hpp # parsing ParseError and validation ValidationError errors
-│ └── FontNotFoundException.hpp # parsing ParseError and validation ValidationError errors
+│ ├── SortCanceledException.hpp # thrown when the sorting thread is stopped
+│ └── FontNotFoundException.hpp # thrown when the embedded font cannot be loaded
 ├── args/
-│ ├── options.hpp               # default and constraint values for Options and helper functions
-│ ├── visual.hpp                # helper functions for VisualType
+│ ├── include/args/
+│ │ ├── Args.hpp                # public facade over parser and validator
+│ │ ├── Options.hpp             # parsed CLI options
+│ │ └── Usage.hpp               # public API for --help and --list
+│ ├── OptionSpec.hpp            # option table, defaults and constraints
+│ ├── VisualNames.hpp           # VisualType <-> name helpers
+│ ├── ArgsErrors.hpp            # internal parse/validation exceptions
 │ ├── ArgsParser                # CLI argument parser
 │ ├── ArgsValidator             # validator for numeric values
-│ ├── Args                      # facade over ArgsParser and ArgsValidator
-│ └── Usage                     # helper class for printing with --help and --list
+│ └── Usage                     # implementation of --help and --list
 ├── model/
 │ ├── VectorModel               # array, markers for modified elements, counters
 │ ├── SyncGate                  # synchronization between the sorting and rendering threads
