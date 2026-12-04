@@ -14,12 +14,6 @@
 
 using namespace sorts;
 
-bool isSorted(const VectorModel& model) {
-	for (std::size_t i = 1; i < model.size(); ++i)
-		if (model.get(i - 1) > model.get(i)) return false;
-	return true;
-}
-
 void noShuffle(VectorModel& model) {
 	for (std::size_t i = 0; i < model.size(); ++i) model.set(i, i);
 }
@@ -32,6 +26,12 @@ void constOrder(VectorModel& model) {
 	for (std::size_t i = 0; i < model.size(); ++i) model.set(i, model.size());
 }
 
+void updateExpected(const VectorModel& model, std::vector<int>& expected) {
+	ASSERT_EQ(model.size(), expected.size());
+	for (std::size_t i = 0; i < model.size(); ++i) expected[i] = model.get(i);
+	std::ranges::sort(expected);
+}
+
 std::string dump(const VectorModel& model) {
 	std::string s{ std::to_string(model.size()) + " elements\n" };
 	for (std::size_t i = 0; i < model.size(); ++i)
@@ -39,8 +39,16 @@ std::string dump(const VectorModel& model) {
 	return s;
 }
 
-bool runCase(SortingAlgorithm& sorter, std::size_t size) {
-	VectorModel model{ size };
+void check(const VectorModel& model, const std::vector<int>& expected) {
+	ASSERT_EQ(model.size(), expected.size());
+	auto model_dump = dump(model);
+	for (std::size_t i = 0; i < model.size(); ++i)
+		EXPECT_EQ(model.get(i), expected[i]) << "i = " << i << "\n" << model_dump;
+}
+
+void runCase(SortingAlgorithm& sorter, std::size_t size) {
+	VectorModel      model{ size };
+	std::vector<int> expected(size);
 
 	auto s = sorts::AlgorithmFactory::instance().shuffler();
 
@@ -48,20 +56,19 @@ bool runCase(SortingAlgorithm& sorter, std::size_t size) {
 		[&s](VectorModel& m) { s->sort(m); }, noShuffle, decreasingOrder, constOrder
 	};
 
-	bool sorted = false;
 	for (const auto& shuffle : shuffles) {
 		shuffle(model);
+		updateExpected(model, expected);
 		sorter.sort(model);
-		sorted = isSorted(model);
-		EXPECT_TRUE(sorted) << dump(model);
-		if (!sorted) return false;
+		check(model, expected);
+		if (::testing::Test::HasFailure()) return;
 	}
-	return true;
 }
 
 void testOne(sorts::SortingAlgorithm& sorter) {
 	for (const auto size : { 2, 4, 5, 6, 10, 512, 1000 }) {
-		if (!runCase(sorter, size)) return;
+		runCase(sorter, size);
+		if (::testing::Test::HasFailure()) return;
 	}
 }
 
