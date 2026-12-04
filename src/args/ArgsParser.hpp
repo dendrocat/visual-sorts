@@ -4,12 +4,11 @@
 
 #include <macroses.hpp>
 
-#include <Options.hpp>
 #include <VisualType.hpp>
 
-class ArgsParser final {
-	static Options getDefaults();
+#include <args/Options.hpp>
 
+class ArgsParser final {
 	static visual::VisualType parseType(std::string_view sv);
 	static std::size_t        parseSizeT(std::string_view sv);
 

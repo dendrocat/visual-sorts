@@ -9,15 +9,6 @@
 #include <string>
 #include <unordered_set>
 
-Options ArgsParser::getDefaults() {
-	return Options{ .help = false,
-					.list = false,
-					.vectorSize = options::defaultVectorSize,
-					.gateSteps = options::defaultGateSteps,
-					.type = options::defaultType,
-					.complexity = options::defaultComplexity };
-}
-
 visual::VisualType ArgsParser::parseType(std::string_view sv) {
 	visual::VisualType type;
 	if (!visual::tryParseVisual(sv, type))
@@ -39,7 +30,7 @@ std::size_t ArgsParser::parseSizeT(std::string_view sv) {
 }
 
 Options ArgsParser::parse(const int argc, const char* argv[]) {
-	Options options = getDefaults();
+	Options options;
 
 	std::unordered_set<options::Sense> was;
 	auto once = [&was](const options::Sense& sense, const std::string_view sv) {

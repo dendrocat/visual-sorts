@@ -7,6 +7,7 @@
 #include <string>
 #include <string_view>
 
+#include "args/Options.hpp"
 #include "options.hpp"
 #include "visual.hpp"
 
@@ -29,14 +30,14 @@ void Usage::help() noexcept {
 
 	std::cout << "\nExample:\n";
 	std::cout << "  visual-sort ";
-	auto type = options::findOption(options::Sense::Type);
-	std::cout << std::format("{} {}", type->shortName,
-							 visual::nameOf(options::defaultType))
+	Options options;
+	auto    type = options::findOption(options::Sense::Type);
+	std::cout << std::format("{} {}", type->shortName, visual::nameOf(options.type))
 			  << " ";
 	auto size = options::findOption(options::Sense::Size);
-	std::cout << size->shortName << " " << options::defaultVectorSize << " ";
+	std::cout << size->shortName << " " << options.vectorSize << " ";
 	auto gate = options::findOption(options::Sense::Gate);
-	std::cout << gate->shortName << " " << options::defaultGateSteps << "\n";
+	std::cout << gate->shortName << " " << options.gateSteps << "\n";
 }
 
 void Usage::list() noexcept {

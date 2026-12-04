@@ -21,15 +21,9 @@ struct OptionSpec {
 
 inline constexpr std::size_t minVectorSize = 10;
 inline constexpr std::size_t maxVectorSize = 50000;
-inline constexpr std::size_t defaultVectorSize = 1000;
 
 inline constexpr std::size_t minGateSteps = 1;
 inline constexpr std::size_t maxGateSteps = 1000;
-inline constexpr std::size_t defaultGateSteps = 5;
-
-inline constexpr visual::VisualType defaultType = visual::VisualType::Bar;
-
-inline constexpr sorts::Complexity defaultComplexity = sorts::Complexity::All;
 
 inline constexpr OptionSpec specs[] = {
 	{ Type::Flag,  "-h",    "--help",         Sense::Help,     "Show this help"                        },

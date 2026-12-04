@@ -3,9 +3,9 @@
 
 #include <SFML/Graphics.hpp>
 
-#include <Options.hpp>
 #include <VisualType.hpp>
 
+#include <args/Options.hpp>
 #include <args/Args.hpp>
 #include <args/Usage.hpp>
 
