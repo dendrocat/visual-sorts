@@ -1,6 +1,8 @@
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <functional>
+#include <string>
 #include <vector>
 
 #include <gtest/gtest.h>

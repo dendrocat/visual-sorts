@@ -1,3 +1,6 @@
+#include <string>
+#include <vector>
+
 #include <gtest/gtest.h>
 
 #include <SFML/Graphics/Color.hpp>
@@ -69,8 +72,8 @@ TEST(StatisticsTest, UpdatesFromModelWithoutCrashing) {
 }
 
 struct VisualCase {
-	visual::VisualType  type;
-	std::string name;
+	visual::VisualType type;
+	std::string        name;
 };
 
 std::vector<VisualCase> collectVisuals() {
@@ -120,4 +123,3 @@ TEST_P(VisualTest, CanBeConfiguredAndDrawn) {
 	texture.draw(*visualizer);
 	texture.display();
 }
-

@@ -5,8 +5,6 @@
 
 #include <gtest/gtest.h>
 
-#include <model/VectorModel.hpp>
-
 #include <sorts/AlgorithmFactory.hpp>
 #include <sorts/SortingAlgorithm.hpp>
 

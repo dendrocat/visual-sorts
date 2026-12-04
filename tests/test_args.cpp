@@ -1,4 +1,5 @@
 #include <string>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -63,11 +64,10 @@ TEST(ArgumentParseTest, NegativeNumber) {
 TEST(ArgumentParseTest, NumberOutOfRange) {
 	auto expectedOptions = parse({ "-s", "1000000000000000000000000" });
 	ASSERT_FALSE(expectedOptions.has_value());
-	std::cout << expectedOptions.error() << "\n";
 	EXPECT_NE(expectedOptions.error().find("ParseError: Number out of range: '"),
 			  std::string::npos);
 }
-TEST(ArgumentParseTest, TrailingCharecters) {
+TEST(ArgumentParseTest, TrailingCharacters) {
 	auto expectedOptions = parse({ "-s", "100vvfgf0" });
 	ASSERT_FALSE(expectedOptions.has_value());
 	EXPECT_NE(expectedOptions.error().find("ParseError: Trailing characters"),

@@ -1,3 +1,5 @@
+#include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <semaphore>
 #include <thread>
@@ -19,8 +21,8 @@ constexpr int CHECKER = -100;
 void wait() { std::this_thread::sleep_for(std::chrono::milliseconds(10)); }
 
 TEST(GateTest, CountLock) {
-	std::atomic<std::size_t>   cnt = 0;
-	std::binary_semaphore entered{ 0 };
+	std::atomic<std::size_t> cnt = 0;
+	std::binary_semaphore    entered{ 0 };
 
 	SyncGate     gate{ GATE };
 	std::jthread t([&gate, &cnt, &entered]() {

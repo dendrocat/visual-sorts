@@ -29,7 +29,7 @@ target_link_libraries(test_sync
 
 add_executable(test_factory test_factory.cpp)
 target_link_libraries(test_factory
-	PRIVATE Model Sorts GTest::gtest_main)
+	PRIVATE Sorts GTest::gtest_main)
 
 add_executable(test_sorts test_sorts.cpp)
 target_link_libraries(test_sorts
