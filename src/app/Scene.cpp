@@ -2,13 +2,9 @@
 
 #include <visual/VisualizerFactory.hpp>
 
-Scene::Scene(const visual::VisualType type, const std::size_t vectorSize,
-			 const std::size_t gateSteps, const sorts::Complexity complexity)
-	: _model(std::make_unique<SyncingModel>(vectorSize, gateSteps)) {
-	_sorting = std::make_unique<SortingManager>(*_model, complexity);
-
-	_stat = std::make_unique<Statistics>(*_model);
-	_visual = VisualizerFactory::instance().create(type, *_model);
+Scene::Scene(const VectorModel& model, const visual::VisualType type) {
+	_stat = std::make_unique<Statistics>(model);
+	_visual = VisualizerFactory::instance().create(type, model);
 }
 
 void Scene::setSize(sf::Vector2u windowSize) {
@@ -19,30 +15,12 @@ void Scene::setSize(sf::Vector2u windowSize) {
 	_stat->setSize(24);
 }
 
-void Scene::start() { _sorting->start(); }
-
-struct FrameLock {
-  private:
-	SyncingModel& _m;
-
-  public:
-	NO_COPY_MOVE(FrameLock);
-	explicit FrameLock(SyncingModel& m) noexcept : _m(m) { _m.lock(); }
-
-	~FrameLock() { _m.unlock(); }
-};
+void Scene::setAlgorithmName(const std::string& name) { _stat->setSort(name); }
 
 void Scene::update() {
-	{
-		FrameLock lk{ *_model };
-		_stat->setSort(_sorting->algorithmName());
-		_stat->update();
-		_visual->update();
-	}
-	_model->clearMarkers();
+	_stat->update();
+	_visual->update();
 }
-
-void Scene::close() { _sorting->stop(); }
 
 void Scene::draw(sf::RenderTarget& target, sf::RenderStates states) const {
 	_visual->draw(target, states);
