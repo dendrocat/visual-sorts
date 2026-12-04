@@ -23,7 +23,7 @@ TEST(ArgumentParseTest, UnknownOption) {
 	EXPECT_NE(expectedOptions.error().find("ParseError: Unknown option: '"),
 			  std::string::npos);
 
-	expectedOptions = parse({ "-error-option" });
+	expectedOptions = parse({ "--error-option" });
 	ASSERT_FALSE(expectedOptions.has_value());
 	EXPECT_NE(expectedOptions.error().find("ParseError: Unknown option: '"),
 			  std::string::npos);
@@ -96,6 +96,14 @@ TEST(ArgumentParseTest, AcceptsLeadingZeros) {
 }
 
 TEST(ArgumentValidationTest, ValidateSizeRange) {
+	for (const auto& size : { "10", "50000" }) {
+		auto expectedOptions = parse({ "-s", size });
+		ASSERT_TRUE(expectedOptions.has_value());
+		EXPECT_EQ(expectedOptions->vectorSize, std::stoull(size));
+	}
+}
+
+TEST(ArgumentValidationTest, ValidateSizeOutOfRange) {
 	for (const auto& size : { "9", "50001" }) {
 		auto expectedOptions = parse({ "-s", size });
 		ASSERT_FALSE(expectedOptions.has_value());
@@ -106,6 +114,14 @@ TEST(ArgumentValidationTest, ValidateSizeRange) {
 }
 
 TEST(ArgumentValidationTest, ValidateGateRange) {
+	for (const auto& size : { "1", "1000" }) {
+		auto expectedOptions = parse({ "-g", size });
+		ASSERT_TRUE(expectedOptions.has_value());
+		EXPECT_EQ(expectedOptions->gateSteps, std::stoull(size));
+	}
+}
+
+TEST(ArgumentValidationTest, ValidateGateOutOfRange) {
 	for (const auto& size : { "0", "1001" }) {
 		auto expectedOptions = parse({ "-g", size });
 		ASSERT_FALSE(expectedOptions.has_value());
