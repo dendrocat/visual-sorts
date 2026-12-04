@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <semaphore>
 #include <thread>
 #include <unordered_set>
 
@@ -15,19 +16,21 @@ constexpr std::size_t GATE = 5;
 
 constexpr int CHECKER = -100;
 
-void wait() { std::this_thread::sleep_for(std::chrono::milliseconds(50)); }
+void wait() { std::this_thread::sleep_for(std::chrono::milliseconds(10)); }
 
 TEST(GateTest, CountLock) {
-	std::atomic<std::size_t> cnt = 0;
+	std::atomic<std::size_t>   cnt = 0;
+	std::binary_semaphore entered{ 0 };
 
 	SyncGate     gate{ GATE };
-	std::jthread t([&gate, &cnt]() {
-		auto actions = 2 * GATE;
-		while (actions-- > 0) {
+	std::jthread t([&gate, &cnt, &entered]() {
+		for (std::size_t i = 0; i < 2 * GATE; ++i) {
+			if (i == GATE) entered.release();
 			gate.check();
 			cnt.fetch_add(1);
 		}
 	});
+	entered.acquire();
 	wait();
 	EXPECT_EQ(cnt.load(), GATE);
 
@@ -77,10 +80,17 @@ TEST(SyncingModelTest, CountLock) {
 	std::unordered_set<std::size_t> s;
 	while (s.size() < 2 * GATE) s.insert(random.get(0ul, SIZE - 1));
 
+	std::binary_semaphore entered{ 0 };
+
 	SyncingModel model{ SIZE, GATE };
-	std::jthread t([&model, &s]() {
-		for (const std::size_t idx : s) model.set(idx, CHECKER);
+	std::jthread t([&model, &s, &entered]() {
+		std::size_t i = 0;
+		for (const std::size_t idx : s) {
+			if (i++ == GATE) entered.release();
+			model.set(idx, CHECKER);
+		}
 	});
+	entered.acquire();
 	wait();
 
 	model.lock();
