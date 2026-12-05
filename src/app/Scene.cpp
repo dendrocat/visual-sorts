@@ -2,9 +2,9 @@
 
 #include <visual/VisualizerFactory.hpp>
 
-Scene::Scene(const VectorModel& model, const visual::VisualType type) {
-	_stat = std::make_unique<Statistics>(model);
-	_visual = VisualizerFactory::instance().create(type, model);
+Scene::Scene(std::size_t vectorSize, const visual::VisualType type) {
+	_stat = std::make_unique<Statistics>(vectorSize);
+	_visual = VisualizerFactory::instance().create(type, vectorSize);
 }
 
 void Scene::setSize(sf::Vector2u windowSize) {
@@ -17,9 +17,9 @@ void Scene::setSize(sf::Vector2u windowSize) {
 
 void Scene::setAlgorithmName(const std::string& name) { _stat->setSort(name); }
 
-void Scene::update() {
-	_stat->update();
-	_visual->update();
+void Scene::update(ImmutableModel& model) {
+	_stat->update(model);
+	_visual->update(model);
 }
 
 void Scene::draw(sf::RenderTarget& target, sf::RenderStates states) const {

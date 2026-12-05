@@ -1,33 +1,31 @@
 #include <app/App.hpp>
 
+#include <memory>
+#include <mutex>
+#include <optional>
+
 #include <SFML/Graphics.hpp>
+
+#include <model/ImmutableModel.hpp>
 
 App::App(const Options& options) {
 	_model = std::make_unique<SyncingModel>(options.vectorSize, options.gateSteps);
-	_scene = std::make_unique<Scene>(*_model, options.type);
+	_scene = std::make_unique<Scene>(options.vectorSize, options.type);
 	_manager = std::make_unique<SortingManager>(*_model, options.complexity);
 }
 
 void App::start() { _manager->start(); }
 
-struct FrameLock {
-  private:
-	SyncingModel& _m;
-
-  public:
-	NO_COPY_MOVE(FrameLock);
-	explicit FrameLock(SyncingModel& m) noexcept : _m(m) { _m.lock(); }
-
-	~FrameLock() { _m.unlock(); }
-};
-
 void App::update() {
+	std::unique_ptr<ImmutableModel> snapshot;
 	{
-		FrameLock lk{ *_model };
-		_scene->setAlgorithmName(_manager->algorithmName());
-		_scene->update();
+		std::lock_guard lk{ *_model };
+		snapshot = _model->capture();
+		_model->clearMarkers();
 	}
-	_model->clearMarkers();
+
+	_scene->setAlgorithmName(_manager->algorithmName());
+	_scene->update(*snapshot);
 }
 
 void App::stop() { _manager->stop(); }

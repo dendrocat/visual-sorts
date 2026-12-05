@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <functional>
 #include <memory>
 #include <unordered_map>
@@ -11,7 +12,7 @@
 
 class VisualizerFactory {
   private:
-	using Creator = std::function<std::unique_ptr<VectorVisualizer>(const VectorModel&)>;
+	using Creator = std::function<std::unique_ptr<VectorVisualizer>(std::size_t)>;
 	std::unordered_map<visual::VisualType, Creator> _registry;
 
 	void addVisual(visual::VisualType type, Creator creator);
@@ -23,7 +24,7 @@ class VisualizerFactory {
 	static const VisualizerFactory& instance();
 
 	std::unique_ptr<VectorVisualizer> create(visual::VisualType type,
-											 const VectorModel& model) const;
+											 std::size_t        count) const;
 
 	NO_COPY_MOVE(VisualizerFactory);
 };

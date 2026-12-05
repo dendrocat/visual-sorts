@@ -13,7 +13,7 @@ class BubbleSort final : public SortingAlgorithm {
 		return info;
 	}
 
-	void sort(VectorModel& model) const override {
+	void sort(MutableModel& model) const override {
 		bool flag = true;
 		for (std::size_t i = 0; flag && i < model.size() - 1; ++i) {
 			flag = false;

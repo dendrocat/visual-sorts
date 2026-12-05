@@ -2,14 +2,14 @@
 
 #include <algorithm>
 
-VectorVisualizer::VectorVisualizer(const VectorModel& model) : _model(model) { }
+VectorVisualizer::VectorVisualizer(std::size_t count) : _count(count) { }
 
 sf::Color VectorVisualizer::getColor(std::size_t i) {
 	const sf::Color start = sf::Color::Blue;
 	const sf::Color mid = sf::Color::Yellow;
 	const sf::Color end = sf::Color::Red;
 
-	const std::size_t n = _model.size();
+	const std::size_t n = _count;
 	float t = (n > 1) ? static_cast<float>(i) / static_cast<float>(n - 1) : 0.f;
 	t = std::clamp(t, 0.f, 1.f);
 
