@@ -30,9 +30,7 @@ void App::update() {
 	_model->clearMarkers();
 }
 
-void App::stop() {
-	_manager->stop();
-}
+void App::stop() { _manager->stop(); }
 
 void App::run() {
 	sf::VideoMode mode = sf::VideoMode::getDesktopMode();
@@ -47,7 +45,9 @@ void App::run() {
 	while (window.isOpen()) {
 		while (const std::optional event = window.pollEvent()) {
 			if (event->is<sf::Event::Closed>()) {
+				stop();
 				window.close();
+				return;
 			}
 		}
 		update();
