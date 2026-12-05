@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <vector>
 
 #include <SFML/Graphics/CircleShape.hpp>
@@ -29,7 +30,7 @@ class Ellipse final : public VectorVisualizer {
 	void onDraw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
   public:
-	Ellipse(const VectorModel& model);
+	explicit Ellipse(std::size_t count);
 
-	void update() override;
+	void update(const ImmutableModel& model) override;
 };

@@ -70,7 +70,6 @@ void SortingManager::storeName(std::string_view name) {
 						 std::memory_order_release);
 }
 
-// TODO: sanitize memory
 void SortingManager::executeSorts() {
 	auto shuffler = sorts::AlgorithmFactory::instance().shuffler();
 	while (auto algo = sorts::AlgorithmFactory::instance().next()) {

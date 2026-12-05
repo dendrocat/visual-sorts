@@ -24,12 +24,4 @@ add_executable(main
 )
 
 target_link_libraries(main
-	PRIVATE
-		SFML::Graphics
-		Exceptions
-		Args
-		Model
-		Sorts
-		Visual
-		App
-)
+	PRIVATE App)

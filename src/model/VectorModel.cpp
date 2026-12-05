@@ -4,6 +4,8 @@
 #include <numeric>
 #include <utility>
 
+#include "Snapshot.hpp"
+
 VectorModel::VectorModel(std::size_t size)
 	: _container(size), _markers(size, false), _compares(0), _sets(0), _swaps(0) {
 	std::ranges::iota(_container, 0);
@@ -30,12 +32,10 @@ void VectorModel::swap(std::size_t i, std::size_t j) {
 	++_swaps;
 }
 
-std::size_t VectorModel::compares() const { return _compares; }
-std::size_t VectorModel::sets() const { return _sets; }
-std::size_t VectorModel::swaps() const { return _swaps; }
-
 void VectorModel::resetMeasures() { _compares = _sets = _swaps = 0; }
 
-bool VectorModel::markered(std::size_t i) const { return _markers[i]; }
-
 void VectorModel::clearMarkers() { std::ranges::fill(_markers, false); }
+
+std::unique_ptr<ImmutableModel> VectorModel::capture() const {
+	return std::make_unique<Snapshot>(_container, _markers, _compares, _sets, _swaps);
+}

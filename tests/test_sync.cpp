@@ -96,15 +96,20 @@ TEST(SyncingModelTest, CountLock) {
 	wait();
 
 	model.lock();
+	auto        snapshot = model.capture();
 	std::size_t cnt_changed = 0;
-	for (std::size_t i = 0; i < SIZE; ++i) cnt_changed += model.markered(i);
+	for (std::size_t i = 0; i < SIZE; ++i) cnt_changed += snapshot->markered(i);
 	EXPECT_EQ(cnt_changed, GATE);
 
 	model.unlock();
 	t.join();
+
+	model.lock();
 	cnt_changed = 0;
-	for (std::size_t i = 0; i < SIZE; ++i) cnt_changed += model.markered(i);
+	snapshot = model.capture();
+	for (std::size_t i = 0; i < SIZE; ++i) cnt_changed += snapshot->markered(i);
 	EXPECT_EQ(cnt_changed, 2 * GATE);
+	model.unlock();
 }
 
 TEST(SyncingModelTest, ManualLock) {
@@ -119,15 +124,21 @@ TEST(SyncingModelTest, ManualLock) {
 		for (const std::size_t idx : s) model.set(idx, CHECKER);
 	});
 	wait();
-	for (std::size_t i = 0; i < SIZE; ++i) EXPECT_FALSE(model.markered(i));
+	
+	auto snapshot = model.capture();
+	for (std::size_t i = 0; i < SIZE; ++i) EXPECT_FALSE(snapshot->markered(i));
 
 	model.unlock();
 	t.join();
+
+	model.lock();
+	snapshot = model.capture();
 	for (std::size_t i = 0; i < SIZE; ++i) {
 		bool expected_marker = false;
 		if (s.contains(i)) expected_marker = true;
-		EXPECT_EQ(model.markered(i), expected_marker);
+		EXPECT_EQ(snapshot->markered(i), expected_marker);
 	}
+	model.unlock();
 }
 
 TEST(SyncingModelTest, StopTokenCanBeSetAfterConstruction) {

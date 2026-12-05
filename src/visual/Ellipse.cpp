@@ -1,7 +1,9 @@
 #include "Ellipse.hpp"
 
-Ellipse::Ellipse(const VectorModel& model)
-	: VectorVisualizer(model), _points(model.size()) {
+#include <cmath>
+#include <numbers>
+
+Ellipse::Ellipse(std::size_t count) : VectorVisualizer(count), _points(count) {
 	for (std::size_t i = 0; i < _points.size(); ++i) {
 		auto& p = _points[i];
 		p.circle.setRadius(_radius);
@@ -9,7 +11,7 @@ Ellipse::Ellipse(const VectorModel& model)
 		p.circle.setFillColor(getColor(i));
 	}
 	static constexpr float pi = std::numbers::pi_v<float>;
-	angle_step = 2 * pi / model.size();
+	angle_step = 2 * pi / count;
 }
 
 sf::Vector2f Ellipse::getPosition(float r, const float angle) {
@@ -29,15 +31,14 @@ void Ellipse::onDraw(sf::RenderTarget& target, sf::RenderStates states) const {
 	for (const auto& p : _points) target.draw(p.circle, states);
 }
 
-void Ellipse::update() {
-	const int n = _points.size();
-	max_dist = _model.size();
+void Ellipse::update(const ImmutableModel& model) {
+	max_dist = model.size();
 
-	for (int i = 0; i < n; ++i) {
-		if (!_model.markered(i)) continue;
-		auto& p = _points[_model.get(i)];
+	for (std::size_t i = 0; i < _count; ++i) {
+		if (!model.markered(i)) continue;
+		auto& p = _points[model.get(i)];
 
-		p.t = std::abs(_model.get(i) - i) / static_cast<float>(max_dist);
+		p.t = std::abs(model.get(i) - static_cast<int>(i)) / static_cast<float>(max_dist);
 		p.t = std::min(1.f, 1 - p.t);
 
 		p.setPosition(getPosition(p.t, angle_step * i));
