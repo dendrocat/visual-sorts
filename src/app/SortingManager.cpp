@@ -1,12 +1,24 @@
 #include <app/SortingManager.hpp>
 
 #include <chrono>
+#include <condition_variable>
 #include <functional>
 #include <iostream>
+#include <mutex>
 
 #include <SortCanceledException.hpp>
 
 #include <sorts/AlgorithmFactory.hpp>
+
+namespace
+{
+void interaptableSleep(std::chrono::milliseconds duration, std::stop_token stoken) {
+	std::condition_variable_any cv;
+	std::mutex                  mx;
+	std::unique_lock            lk{ mx };
+	cv.wait_for(lk, stoken, duration, []() { return false; });
+}
+} // namespace
 
 SortingManager::SortingManager(SyncingModel& model, const sorts::Complexity complexity)
 	: _model(model) {
@@ -15,9 +27,13 @@ SortingManager::SortingManager(SyncingModel& model, const sorts::Complexity comp
 
 SortingManager::~SortingManager() { stop(); }
 
-std::string SortingManager::algorithmName() {
-	auto p = _algorithmName.load(std::memory_order_acquire);
-	return p ? *p : std::string{};
+void SortingManager::storeName(std::string_view name) {
+	_algorithmName.store(std::make_shared<const std::string>(name),
+						 std::memory_order_release);
+}
+
+std::shared_ptr<const std::string> SortingManager::algorithmName() {
+	return _algorithmName.load(std::memory_order_acquire);
 }
 
 void SortingManager::start() {
@@ -47,7 +63,7 @@ void SortingManager::stop() {
 void SortingManager::tryExecuteSorts(std::stop_token stoken) noexcept {
 	_model.setStopToken(stoken);
 	try {
-		executeSorts();
+		executeSorts(stoken);
 	}
 #ifndef NDEBUG
 	catch (const SortCanceledException& e) {
@@ -65,13 +81,7 @@ void SortingManager::tryExecuteSorts(std::stop_token stoken) noexcept {
 	}
 }
 
-void SortingManager::storeName(std::string_view name) {
-	_algorithmName.store(std::make_shared<const std::string>(name),
-						 std::memory_order_release);
-}
-
-// TODO: sanitize memory
-void SortingManager::executeSorts() {
+void SortingManager::executeSorts(std::stop_token stoken) {
 	auto shuffler = sorts::AlgorithmFactory::instance().shuffler();
 	while (auto algo = sorts::AlgorithmFactory::instance().next()) {
 		_model.clearMarkers();
@@ -80,7 +90,7 @@ void SortingManager::executeSorts() {
 		storeName(shuffler->info().name);
 		shuffler->sort(_model);
 
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		interaptableSleep(std::chrono::seconds(2), stoken);
 
 		_model.clearMarkers();
 		_model.resetMeasures();
@@ -88,6 +98,6 @@ void SortingManager::executeSorts() {
 		storeName(algo->info().name);
 		algo->sort(_model);
 
-		std::this_thread::sleep_for(std::chrono::seconds(2));
+		interaptableSleep(std::chrono::seconds(2), stoken);
 	}
 }

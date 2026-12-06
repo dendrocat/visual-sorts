@@ -9,7 +9,7 @@ namespace sorts
 
 class QuickSortRandom final : public SortingAlgorithm {
 
-	std::size_t partition(VectorModel& model, const std::size_t l,
+	std::size_t partition(MutableModel& model, const std::size_t l,
 						  const std::size_t r) const {
 		static Random random;
 		auto          pivot = model.get(random.get(l, r));
@@ -24,7 +24,7 @@ class QuickSortRandom final : public SortingAlgorithm {
 		}
 	}
 
-	void quicksort(VectorModel& model, const std::size_t l, const std::size_t r) const {
+	void quicksort(MutableModel& model, const std::size_t l, const std::size_t r) const {
 		if (l >= r) return;
 		std::size_t i = partition(model, l, r);
 		quicksort(model, l, i);
@@ -38,7 +38,7 @@ class QuickSortRandom final : public SortingAlgorithm {
 		return info;
 	}
 
-	void sort(VectorModel& model) const override {
+	void sort(MutableModel& model) const override {
 		quicksort(model, 0, model.size() - 1);
 	}
 };

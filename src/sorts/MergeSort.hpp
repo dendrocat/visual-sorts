@@ -8,7 +8,7 @@ namespace sorts
 class MergeSort final : public SortingAlgorithm {
 	using vi = std::vector<int>;
 
-	void merge(VectorModel& model, vi& buf, std::size_t l, std::size_t m,
+	void merge(MutableModel& model, vi& buf, std::size_t l, std::size_t m,
 			   std::size_t r) const {
 		std::size_t size_l = m - l + 1, size_r = r - m;
 		std::size_t i = 0, j = 0, k = l;
@@ -32,7 +32,7 @@ class MergeSort final : public SortingAlgorithm {
 		for (; j < size_r; ++j, ++k) model.set(k, buf[j + size_l]);
 	}
 
-	void mergesort(VectorModel& model, vi& buf, std::size_t l, std::size_t r) const {
+	void mergesort(MutableModel& model, vi& buf, std::size_t l, std::size_t r) const {
 		if (r - l < 1) return;
 		std::size_t m = (l + r) / 2;
 		mergesort(model, buf, l, m);
@@ -47,7 +47,7 @@ class MergeSort final : public SortingAlgorithm {
 		return info;
 	}
 
-	void sort(VectorModel& model) const override {
+	void sort(MutableModel& model) const override {
 		std::size_t size = model.size();
 
 		std::vector<int> buf;

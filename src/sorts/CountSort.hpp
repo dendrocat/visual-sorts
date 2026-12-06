@@ -11,7 +11,7 @@ namespace sorts
 
 class CountSort final : public SortingAlgorithm {
 	using vi = std::vector<int>;
-	int findMax(VectorModel& model) const {
+	int findMax(MutableModel& model) const {
 		int mx = model.get(0);
 		for (std::size_t i = 1; i < model.size(); ++i)
 			if (model.compare(mx, model.get(i))) mx = model.get(i);
@@ -25,7 +25,7 @@ class CountSort final : public SortingAlgorithm {
 		return info;
 	}
 
-	void sort(VectorModel& model) const override {
+	void sort(MutableModel& model) const override {
 		std::size_t mx = static_cast<std::size_t>(findMax(model));
 
 		vi cnt(mx + 1, 0), buf(model.size(), 0);

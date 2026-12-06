@@ -1,8 +1,9 @@
 #include "Bar.hpp"
 
-Bar::Bar(const VectorModel& model) : VectorVisualizer(model), _bars(model.size()) {
-	const int n = _model.size();
-	for (int i = 0; i < n; ++i) {
+#include <iostream>
+
+Bar::Bar(std::size_t count) : VectorVisualizer(count), _bars(count) {
+	for (std::size_t i = 0; i < _count; ++i) {
 		auto& bar = _bars[i];
 		bar.setFillColor(getColor(i));
 		bar.setOutlineColor(sf::Color::Black);
@@ -18,8 +19,8 @@ void Bar::onSetSize() {
 	_rect.setSize(_size);
 	_rect.setOrigin(_size / 2.0f);
 
-	const float width = _size.x / _model.size();
-	const float height_step = _size.y / _model.size();
+	const float width = _size.x / _count;
+	const float height_step = _size.y / _count;
 
 	for (size_t i = 0; i < _bars.size(); ++i) {
 		const float height = std::min((i + 1) * height_step, _size.y);
@@ -32,13 +33,12 @@ void Bar::onDraw(sf::RenderTarget& target, sf::RenderStates states) const {
 	target.draw(_rect, states);
 }
 
-void Bar::update() {
-	const int   n = _model.size();
-	const float width = _size.x / _model.size();
+void Bar::update(const ImmutableModel& model) {
+	const float width = _size.x / _count;
 
-	for (int i = 0; i < n; ++i) {
-		if (!_model.markered(i)) continue;
-		auto& bar = _bars[_model.get(i)];
+	for (std::size_t i = 0; i < _count; ++i) {
+		if (!model.markered(i)) continue;
+		auto& bar = _bars[model.get(i)];
 		auto  p = bar.getPosition();
 		p.x = i * width - _size.x / 2;
 		bar.setPosition(p);

@@ -21,7 +21,7 @@ class SortingManager final {
 	void storeName(std::string_view name);
 
 	void tryExecuteSorts(std::stop_token stoken) noexcept;
-	void executeSorts();
+	void executeSorts(std::stop_token stoken);
 
   public:
 	NO_COPY_MOVE(SortingManager);
@@ -29,7 +29,7 @@ class SortingManager final {
 	SortingManager(SyncingModel& model, const sorts::Complexity complexity);
 	~SortingManager();
 
-	std::string algorithmName();
+	std::shared_ptr<const std::string> algorithmName();
 
 	void start();
 	void stop();

@@ -16,7 +16,7 @@ class ModelTest : public ::testing::Test {
 	Random      random;
 	std::size_t randomIndex() { return random.get(0ul, SIZE - 1); }
 
-	void expectMarkers(const VectorModel& model, const std::vector<bool>& markers) {
+	void expectMarkers(VectorModel& model, const std::vector<bool>& markers) {
 		for (std::size_t i = 0; i < model.size(); ++i)
 			EXPECT_EQ(model.markered(i), markers[i]);
 	}

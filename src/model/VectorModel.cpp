@@ -30,12 +30,12 @@ void VectorModel::swap(std::size_t i, std::size_t j) {
 	++_swaps;
 }
 
-std::size_t VectorModel::compares() const { return _compares; }
-std::size_t VectorModel::sets() const { return _sets; }
-std::size_t VectorModel::swaps() const { return _swaps; }
-
 void VectorModel::resetMeasures() { _compares = _sets = _swaps = 0; }
 
-bool VectorModel::markered(std::size_t i) const { return _markers[i]; }
-
 void VectorModel::clearMarkers() { std::ranges::fill(_markers, false); }
+
+std::size_t VectorModel::compares() const noexcept { return _compares; }
+std::size_t VectorModel::sets() const noexcept { return _sets; }
+std::size_t VectorModel::swaps() const noexcept { return _swaps; }
+
+bool VectorModel::markered(std::size_t i) const { return _markers[i]; }

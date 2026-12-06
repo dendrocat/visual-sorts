@@ -1,24 +1,35 @@
 #pragma once
 
-#include <macroses.hpp>
-
-#include <model/SyncGate.hpp>
-#include <model/VectorModel.hpp>
-
 #include <cstddef>
 #include <mutex>
 #include <stop_token>
 
-class SyncingModel final : public VectorModel {
-  private:
-	std::mutex _dataMutex;
+#include <macroses.hpp>
 
-	SyncGate _gate;
+#include <model/SyncGate.hpp>
+
+#include <model/ImmutableModel.hpp>
+#include <model/MutableModel.hpp>
+#include <model/VectorModel.hpp>
+
+class SyncingModel final : public MutableModel {
+  private:
+	mutable std::recursive_mutex _dataMutex;
+	SyncGate                     _gate;
+	std::size_t                  _lockDepth = 0;
+
+	VectorModel _model;
+
+	void lock();
+	void unlock();
 
   public:
 	NO_COPY_MOVE(SyncingModel);
+	SyncingModel(std::size_t size, std::size_t gateSteps);
 
-	SyncingModel(const std::size_t size, const std::size_t gateSteps);
+	[[nodiscard]] std::size_t size() const noexcept override;
+
+	[[nodiscard]] int get(std::size_t i) const override;
 
 	[[nodiscard]] bool compare(const int& a, const int& b) override;
 
@@ -30,6 +41,23 @@ class SyncingModel final : public VectorModel {
 
 	void setStopToken(std::stop_token stoken) noexcept;
 
-	void lock();
-	void unlock();
+	struct Locked final : public ImmutableModel {
+	  private:
+		SyncingModel& _sm;
+
+	  public:
+		NO_COPY_MOVE(Locked);
+		explicit Locked(SyncingModel& m);
+		~Locked();
+
+		[[nodiscard]] std::size_t size() const noexcept override;
+
+		[[nodiscard]] int get(std::size_t i) const override;
+
+		[[nodiscard]] bool markered(std::size_t i) const override;
+
+		[[nodiscard]] std::size_t compares() const noexcept override;
+		[[nodiscard]] std::size_t sets() const noexcept override;
+		[[nodiscard]] std::size_t swaps() const noexcept override;
+	};
 };

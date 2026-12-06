@@ -8,6 +8,7 @@
 
 #include <VisualType.hpp>
 
+#include <model/ImmutableModel.hpp>
 #include <model/VectorModel.hpp>
 
 #include <visual/Statistics.hpp>
@@ -41,7 +42,7 @@ TEST(VisualFactoryTest, ReturnsNullForUnsupportedVisualizer) {
 	const auto& factory = VisualizerFactory::instance();
 	VectorModel model{ 10 };
 
-	auto visualizer = factory.create(static_cast<visual::VisualType>(999), model);
+	auto visualizer = factory.create(static_cast<visual::VisualType>(999), model.size());
 	EXPECT_EQ(visualizer, nullptr);
 }
 
@@ -51,7 +52,7 @@ TEST(StatisticsTest, UpdatesFromModelWithoutCrashing) {
 	}
 
 	VectorModel model{ 10 };
-	Statistics  statistics{ model };
+	Statistics  statistics{ model.size() };
 
 	statistics.setSort("Bubble Sort");
 	statistics.setSize(20);
@@ -61,7 +62,7 @@ TEST(StatisticsTest, UpdatesFromModelWithoutCrashing) {
 	model.set(0, 42);
 	model.swap(1, 2);
 
-	statistics.update();
+	statistics.update(model);
 
 	sf::RenderTexture texture;
 	if (!createRenderTexture(texture)) GTEST_SKIP() << "No OpenGL context available";
@@ -94,7 +95,7 @@ TEST_P(VisualTest, CanCreateSupported) {
 	const auto& factory = VisualizerFactory::instance();
 	VectorModel model{ 10 };
 
-	auto visual = factory.create(GetParam().type, model);
+	auto visual = factory.create(GetParam().type, model.size());
 	EXPECT_NE(visual, nullptr);
 }
 
@@ -108,16 +109,18 @@ TEST_P(VisualTest, CanBeConfiguredAndDrawn) {
 
 	VectorModel model{ 10 };
 
-	auto visualizer = VisualizerFactory::instance().create(GetParam().type, model);
+	auto visualizer = VisualizerFactory::instance().create(GetParam().type, model.size());
 	ASSERT_NE(visualizer, nullptr);
 
 	visualizer->setSize({ 600.f, 400.f });
 	visualizer->setPosition({ 320.f, 240.f });
 
+	visualizer->update(model);
+
 	model.set(0, model.get(0));
 	model.swap(1, 2);
 
-	visualizer->update();
+	visualizer->update(model);
 
 	texture.clear(sf::Color::Black);
 	texture.draw(*visualizer);

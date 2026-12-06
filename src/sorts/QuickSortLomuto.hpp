@@ -7,7 +7,7 @@ namespace sorts
 
 class QuickSortLomuto final : public SortingAlgorithm {
 
-	std::size_t partition(VectorModel& model, const std::size_t l,
+	std::size_t partition(MutableModel& model, const std::size_t l,
 						  const std::size_t r) const {
 		auto pivot = model.get(r);
 
@@ -21,7 +21,7 @@ class QuickSortLomuto final : public SortingAlgorithm {
 		return i;
 	}
 
-	void quicksort(VectorModel& model, const std::size_t l, const std::size_t r) const {
+	void quicksort(MutableModel& model, const std::size_t l, const std::size_t r) const {
 		if (r - l < 2) return;
 		std::size_t i = partition(model, l, r - 1);
 		quicksort(model, l, i);
@@ -35,7 +35,7 @@ class QuickSortLomuto final : public SortingAlgorithm {
 		return info;
 	}
 
-	void sort(VectorModel& model) const override { quicksort(model, 0, model.size()); }
+	void sort(MutableModel& model) const override { quicksort(model, 0, model.size()); }
 };
 
 }; // namespace sorts

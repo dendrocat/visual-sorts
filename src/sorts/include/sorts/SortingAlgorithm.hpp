@@ -6,7 +6,7 @@
 
 #include <Complexity.hpp>
 
-#include <model/VectorModel.hpp>
+#include <model/MutableModel.hpp>
 
 namespace sorts
 {
@@ -25,7 +25,7 @@ class SortingAlgorithm {
 
 	[[nodiscard]] virtual const AlgorithmInfo& info() const noexcept = 0;
 
-	virtual void sort(VectorModel& model) const = 0;
+	virtual void sort(MutableModel& model) const = 0;
 };
 
 }; // namespace sorts

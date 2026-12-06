@@ -13,7 +13,7 @@ template <std::size_t Base>
 class RadixSort final : public sorts::SortingAlgorithm {
 	using vi = std::vector<int>;
 
-	int findMax(VectorModel& model) const {
+	int findMax(MutableModel& model) const {
 		int mx = model.get(0);
 		for (std::size_t i = 1; i < model.size(); ++i) {
 			if (model.compare(mx, model.get(i))) mx = model.get(i);
@@ -21,7 +21,7 @@ class RadixSort final : public sorts::SortingAlgorithm {
 		return mx;
 	}
 
-	void countSort(VectorModel& model, vi& buf, vi& cnt, int exp) const {
+	void countSort(MutableModel& model, vi& buf, vi& cnt, int exp) const {
 		for (std::size_t i = 0; i < cnt.size(); ++i) cnt[i] = 0;
 
 		for (std::size_t i = 0; i < model.size(); ++i) {
@@ -59,7 +59,7 @@ class RadixSort final : public sorts::SortingAlgorithm {
 		return info;
 	}
 
-	void sort(VectorModel& model) const override {
+	void sort(MutableModel& model) const override {
 		std::size_t mx = static_cast<std::size_t>(findMax(model));
 
 		vi buf(model.size(), 0), cnt(Base, 0);

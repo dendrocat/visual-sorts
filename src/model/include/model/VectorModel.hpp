@@ -5,7 +5,10 @@
 
 #include <macroses.hpp>
 
-class VectorModel {
+#include <model/ImmutableModel.hpp>
+#include <model/MutableModel.hpp>
+
+class VectorModel final : public MutableModel, public ImmutableModel {
   private:
 	std::vector<int>  _container;
 	std::vector<bool> _markers;
@@ -17,22 +20,22 @@ class VectorModel {
 
 	VectorModel(std::size_t size);
 
-	[[nodiscard]] std::size_t size() const noexcept;
+	[[nodiscard]] std::size_t size() const noexcept override;
 
-	[[nodiscard]] int get(std::size_t i) const;
+	[[nodiscard]] int get(std::size_t i) const override;
 
-	[[nodiscard]] virtual bool compare(const int& a, const int& b);
+	[[nodiscard]] bool compare(const int& a, const int& b) override;
 
-	virtual void set(std::size_t i, int val);
-	virtual void swap(std::size_t i, std::size_t j);
+	void set(std::size_t i, int val) override;
+	void swap(std::size_t i, std::size_t j) override;
 
-	[[nodiscard]] std::size_t compares() const;
-	[[nodiscard]] std::size_t sets() const;
-	[[nodiscard]] std::size_t swaps() const;
+	void resetMeasures() override;
 
-	virtual void resetMeasures();
+	void clearMarkers() override;
 
-	[[nodiscard]] bool markered(std::size_t i) const;
+	[[nodiscard]] std::size_t compares() const noexcept override;
+	[[nodiscard]] std::size_t sets() const noexcept override;
+	[[nodiscard]] std::size_t swaps() const noexcept override;
 
-	virtual void clearMarkers();
+	[[nodiscard]] bool markered(std::size_t i) const override;
 };

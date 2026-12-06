@@ -13,7 +13,7 @@ class SelectionSort final : public SortingAlgorithm {
 		return info;
 	}
 
-	void sort(VectorModel& model) const override {
+	void sort(MutableModel& model) const override {
 		for (std::size_t i = 0; i + 1 < model.size(); ++i) {
 			auto min = model.get(i);
 			auto idx_min = i;

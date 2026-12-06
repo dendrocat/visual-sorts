@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <vector>
 
 #include <SFML/Graphics/RectangleShape.hpp>
@@ -15,7 +16,7 @@ class Bar final : public VectorVisualizer {
 	void onDraw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
   public:
-	Bar(const VectorModel& model);
+	explicit Bar(std::size_t count);
 
-	void update() override;
+	void update(const ImmutableModel& model) override;
 };

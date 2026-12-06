@@ -10,6 +10,8 @@ target_sources(Model
 		FILE_SET HEADERS
 		BASE_DIRS include
 		FILES
+			include/model/ImmutableModel.hpp
+			include/model/MutableModel.hpp
 			include/model/SyncGate.hpp
 			include/model/VectorModel.hpp
 			include/model/SyncingModel.hpp
