@@ -5,6 +5,7 @@
 Scene::Scene(std::size_t vectorSize, const visual::VisualType type) {
 	_stat = std::make_unique<Statistics>(vectorSize);
 	_visual = VisualizerFactory::instance().create(type, vectorSize);
+	assert(_visual != nullptr);
 }
 
 void Scene::setSize(sf::Vector2u windowSize) {

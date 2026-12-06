@@ -3,7 +3,7 @@
 #include <memory>
 #include <optional>
 
-#include <SFML/Graphics.hpp>
+#include <SFML/Graphics/RenderWindow.hpp>
 
 App::App(const Options& options) {
 	_model = std::make_unique<SyncingModel>(options.vectorSize, options.gateSteps);

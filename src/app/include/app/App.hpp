@@ -21,6 +21,7 @@ class App final {
 
   public:
 	App(const Options& options);
+	NO_COPY_MOVE(App);
 
 	void run();
 };

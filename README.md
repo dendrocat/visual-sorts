@@ -114,7 +114,7 @@ The main parameters are set through CLI arguments:
 
 ```
 src/
-├── main.cpp                    # entry point, window and scene creation
+├── main.cpp                    # entry point
 ├── include/
 │ ├── macroses.hpp              # project-wide macros
 │ ├── Random.hpp                # wrapper around std::mt19937
@@ -150,6 +150,7 @@ src/
 │ ├── Ellipse                   # points-on-ellipse visualization
 │ └── Statistics.hpp            # textual visualization statistics
 └── app/
+├── App                         # window, scene and sorting manager creation
 ├── SortingManager              # thread, shuffling, and algorithm execution
 └── Scene                       # scene displayed while the application is running
 tests/
