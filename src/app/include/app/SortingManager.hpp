@@ -29,7 +29,7 @@ class SortingManager final {
 	SortingManager(SyncingModel& model, const sorts::Complexity complexity);
 	~SortingManager();
 
-	std::string algorithmName();
+	std::shared_ptr<const std::string> algorithmName();
 
 	void start();
 	void stop();

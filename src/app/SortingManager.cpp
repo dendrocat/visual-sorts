@@ -27,9 +27,13 @@ SortingManager::SortingManager(SyncingModel& model, const sorts::Complexity comp
 
 SortingManager::~SortingManager() { stop(); }
 
-std::string SortingManager::algorithmName() {
-	auto p = _algorithmName.load(std::memory_order_acquire);
-	return p ? *p : std::string{};
+void SortingManager::storeName(std::string_view name) {
+	_algorithmName.store(std::make_shared<const std::string>(name),
+						 std::memory_order_release);
+}
+
+std::shared_ptr<const std::string> SortingManager::algorithmName() {
+	return _algorithmName.load(std::memory_order_acquire);
 }
 
 void SortingManager::start() {
@@ -75,11 +79,6 @@ void SortingManager::tryExecuteSorts(std::stop_token stoken) noexcept {
 	catch (...) {
 		std::cerr << "Sort failed with unknknown exception\n";
 	}
-}
-
-void SortingManager::storeName(std::string_view name) {
-	_algorithmName.store(std::make_shared<const std::string>(name),
-						 std::memory_order_release);
 }
 
 void SortingManager::executeSorts(std::stop_token stoken) {

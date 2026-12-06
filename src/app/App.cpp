@@ -14,7 +14,13 @@ App::App(const Options& options) {
 void App::start() { _manager->start(); }
 
 void App::update() {
-	_scene->setAlgorithmName(_manager->algorithmName());
+	{
+		auto name = _manager->algorithmName();
+		if (name != _algorithmName) {
+			_algorithmName = std::move(name);
+			_scene->setAlgorithmName(*_algorithmName);
+		}
+	}
 	{
 		SyncingModel::Locked locked{ *_model };
 		_scene->update(locked);

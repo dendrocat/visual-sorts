@@ -15,6 +15,8 @@ class App final {
 	std::unique_ptr<Scene>          _scene;
 	std::unique_ptr<SortingManager> _manager;
 
+	std::shared_ptr<const std::string> _algorithmName;
+
 	void start();
 	void update();
 	void stop();

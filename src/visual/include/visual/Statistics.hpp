@@ -27,7 +27,7 @@ class Statistics final : public sf::Drawable {
 	explicit Statistics(std::size_t count);
 	NO_COPY_MOVE(Statistics);
 
-	void setSort(const std::string sort);
+	void setSort(std::string_view sort);
 	void setSize(const unsigned int size);
 	void setPosition(const sf::Vector2f pos);
 

@@ -11,7 +11,9 @@ Statistics::Statistics(std::size_t count) : _count(count), _text(_font) {
 	lines[1] = "Array size: " + std::to_string(_count);
 }
 
-void Statistics::setSort(const std::string sort) { lines[0] = std::move(sort); }
+void Statistics::setSort(std::string_view sort) {
+	lines[0].assign(sort.data(), sort.size());
+}
 void Statistics::setSize(const unsigned int size) { _text.setCharacterSize(size); }
 void Statistics::setPosition(const sf::Vector2f pos) { _text.setPosition(pos); }
 
