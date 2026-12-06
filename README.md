@@ -151,7 +151,7 @@ src/
 │ ├── Bar                       # bar visualization
 │ ├── Ellipse                   # points-on-ellipse visualization
 │ └── Statistics.hpp            # textual visualization statistics
-└── app/
+├── app/
 ├── App                         # window, scene and sorting manager creation
 ├── SortingManager              # thread, shuffling, and algorithm execution
 └── Scene                       # scene displayed while the application is running
