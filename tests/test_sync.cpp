@@ -1,6 +1,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstddef>
+#include <memory>
 #include <semaphore>
 #include <thread>
 #include <unordered_set>
@@ -95,21 +96,21 @@ TEST(SyncingModelTest, CountLock) {
 	entered.acquire();
 	wait();
 
-	model.lock();
-	auto        snapshot = model.capture();
 	std::size_t cnt_changed = 0;
-	for (std::size_t i = 0; i < SIZE; ++i) cnt_changed += snapshot->markered(i);
+	{
+		SyncingModel::Locked locked{ model };
+		for (std::size_t i = 0; i < SIZE; ++i) cnt_changed += locked.markered(i);
+	}
 	EXPECT_EQ(cnt_changed, GATE);
 
-	model.unlock();
 	t.join();
 
-	model.lock();
 	cnt_changed = 0;
-	snapshot = model.capture();
-	for (std::size_t i = 0; i < SIZE; ++i) cnt_changed += snapshot->markered(i);
+	{
+		SyncingModel::Locked locked{ model };
+		for (std::size_t i = 0; i < SIZE; ++i) cnt_changed += locked.markered(i);
+	}
 	EXPECT_EQ(cnt_changed, 2 * GATE);
-	model.unlock();
 }
 
 TEST(SyncingModelTest, ManualLock) {
@@ -119,29 +120,28 @@ TEST(SyncingModelTest, ManualLock) {
 	while (s.size() < GATE) s.insert(random.get(0ul, SIZE - 1));
 
 	SyncingModel model{ SIZE, GATE };
-	model.lock();
+
+	std::optional<SyncingModel::Locked> lk;
+	lk.emplace(model);
 	std::jthread t([&model, &s]() {
 		for (const std::size_t idx : s) model.set(idx, CHECKER);
 	});
 	wait();
-	
-	auto snapshot = model.capture();
-	for (std::size_t i = 0; i < SIZE; ++i) EXPECT_FALSE(snapshot->markered(i));
 
-	model.unlock();
+	for (std::size_t i = 0; i < SIZE; ++i) EXPECT_FALSE(lk->markered(i));
+
+	lk.reset();
 	t.join();
 
-	model.lock();
-	snapshot = model.capture();
+	lk.emplace(model);
 	for (std::size_t i = 0; i < SIZE; ++i) {
 		bool expected_marker = false;
 		if (s.contains(i)) expected_marker = true;
-		EXPECT_EQ(snapshot->markered(i), expected_marker);
+		EXPECT_EQ(lk->markered(i), expected_marker);
 	}
-	model.unlock();
 }
 
-TEST(SyncingModelTest, StopTokenCanBeSetAfterConstruction) {
+TEST(SyncingModelTest, StopTokenCanBeSet) {
 	SyncingModel     model{ SIZE, GATE };
 	std::stop_source source;
 

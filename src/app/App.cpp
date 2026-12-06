@@ -1,12 +1,9 @@
 #include <app/App.hpp>
 
 #include <memory>
-#include <mutex>
 #include <optional>
 
 #include <SFML/Graphics.hpp>
-
-#include <model/ImmutableModel.hpp>
 
 App::App(const Options& options) {
 	_model = std::make_unique<SyncingModel>(options.vectorSize, options.gateSteps);
@@ -17,15 +14,12 @@ App::App(const Options& options) {
 void App::start() { _manager->start(); }
 
 void App::update() {
-	std::unique_ptr<ImmutableModel> snapshot;
+	_scene->setAlgorithmName(_manager->algorithmName());
 	{
-		std::lock_guard lk{ *_model };
-		snapshot = _model->capture();
+		SyncingModel::Locked locked{ *_model };
+		_scene->update(locked);
 		_model->clearMarkers();
 	}
-
-	_scene->setAlgorithmName(_manager->algorithmName());
-	_scene->update(*snapshot);
 }
 
 void App::stop() { _manager->stop(); }

@@ -1,14 +1,14 @@
 #pragma once
 
 #include <cstddef>
-#include <memory>
 #include <vector>
 
 #include <macroses.hpp>
 
+#include <model/ImmutableModel.hpp>
 #include <model/MutableModel.hpp>
 
-class VectorModel final : public MutableModel {
+class VectorModel final : public MutableModel, public ImmutableModel {
   private:
 	std::vector<int>  _container;
 	std::vector<bool> _markers;
@@ -33,5 +33,9 @@ class VectorModel final : public MutableModel {
 
 	void clearMarkers() override;
 
-	[[nodiscard]] std::unique_ptr<ImmutableModel> capture() const override;
+	[[nodiscard]] std::size_t compares() const noexcept override;
+	[[nodiscard]] std::size_t sets() const noexcept override;
+	[[nodiscard]] std::size_t swaps() const noexcept override;
+
+	[[nodiscard]] bool markered(std::size_t i) const override;
 };

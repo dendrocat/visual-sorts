@@ -7,8 +7,8 @@ namespace sorts
 
 class QuickSortDualPivot final : public SortingAlgorithm {
 
-	std::pair<std::size_t, std::size_t> partition(MutableModel& model, const std::size_t l,
-												  const std::size_t r) const {
+	std::pair<std::size_t, std::size_t>
+	partition(MutableModel& model, const std::size_t l, const std::size_t r) const {
 		if (model.compare(model.get(r), model.get(l))) model.swap(l, r);
 
 		auto p1 = model.get(l), p2 = model.get(r);

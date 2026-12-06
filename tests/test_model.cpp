@@ -6,7 +6,6 @@
 
 #include <Random.hpp>
 
-#include <model/ImmutableModel.hpp>
 #include <model/VectorModel.hpp>
 
 class ModelTest : public ::testing::Test {
@@ -18,9 +17,8 @@ class ModelTest : public ::testing::Test {
 	std::size_t randomIndex() { return random.get(0ul, SIZE - 1); }
 
 	void expectMarkers(VectorModel& model, const std::vector<bool>& markers) {
-		auto snapshot = model.capture();
 		for (std::size_t i = 0; i < model.size(); ++i)
-			EXPECT_EQ(snapshot->markered(i), markers[i]);
+			EXPECT_EQ(model.markered(i), markers[i]);
 	}
 };
 
@@ -65,8 +63,7 @@ TEST_F(ModelTest, SetChangesValue) {
 		model.set(idx, -100);
 
 		EXPECT_EQ(model.get(idx), -100);
-		auto snapshot = model.capture();
-		EXPECT_TRUE(snapshot->markered(idx));
+		EXPECT_TRUE(model.markered(idx));
 	}
 }
 
@@ -79,9 +76,8 @@ TEST_F(ModelTest, SwapExchangesValues) {
 
 		EXPECT_EQ(model.get(idx1), val2);
 		EXPECT_EQ(model.get(idx2), val1);
-		auto snapshot = model.capture();
-		EXPECT_TRUE(snapshot->markered(idx1));
-		EXPECT_TRUE(snapshot->markered(idx2));
+		EXPECT_TRUE(model.markered(idx1));
+		EXPECT_TRUE(model.markered(idx2));
 	}
 }
 
@@ -100,15 +96,13 @@ TEST_F(ModelTest, Measures) {
 			model.swap(idx1, idx2);
 		}
 	}
-	auto snapshot = model.capture();
-	EXPECT_EQ(snapshot->compares(), compares);
-	EXPECT_EQ(snapshot->sets(), sets);
-	EXPECT_EQ(snapshot->swaps(), swaps);
+	EXPECT_EQ(model.compares(), compares);
+	EXPECT_EQ(model.sets(), sets);
+	EXPECT_EQ(model.swaps(), swaps);
 	model.resetMeasures();
-	snapshot = model.capture();
-	EXPECT_EQ(snapshot->compares(), 0);
-	EXPECT_EQ(snapshot->sets(), 0);
-	EXPECT_EQ(snapshot->swaps(), 0);
+	EXPECT_EQ(model.compares(), 0);
+	EXPECT_EQ(model.sets(), 0);
+	EXPECT_EQ(model.swaps(), 0);
 }
 
 TEST_F(ModelTest, MarkersSet) {
@@ -149,6 +143,5 @@ TEST_F(ModelTest, MarkersDrop) {
 	expectMarkers(model, markered);
 
 	model.clearMarkers();
-	auto snapshot = model.capture();
-	for (std::size_t i = 0; i < model.size(); ++i) EXPECT_FALSE(snapshot->markered(i));
+	for (std::size_t i = 0; i < model.size(); ++i) EXPECT_FALSE(model.markered(i));
 }

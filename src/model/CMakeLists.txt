@@ -2,7 +2,6 @@ add_library(Model STATIC)
 
 target_sources(Model
 	PRIVATE
-		Snapshot.hpp
 		SyncGate.cpp
 		VectorModel.cpp
 		SyncingModel.cpp

@@ -62,8 +62,7 @@ TEST(StatisticsTest, UpdatesFromModelWithoutCrashing) {
 	model.set(0, 42);
 	model.swap(1, 2);
 
-	auto snapshot = model.capture();
-	statistics.update(*snapshot);
+	statistics.update(model);
 
 	sf::RenderTexture texture;
 	if (!createRenderTexture(texture)) GTEST_SKIP() << "No OpenGL context available";
@@ -116,14 +115,12 @@ TEST_P(VisualTest, CanBeConfiguredAndDrawn) {
 	visualizer->setSize({ 600.f, 400.f });
 	visualizer->setPosition({ 320.f, 240.f });
 
-	auto snapshot = model.capture();
-	visualizer->update(*snapshot);
+	visualizer->update(model);
 
 	model.set(0, model.get(0));
 	model.swap(1, 2);
 
-	snapshot = model.capture();
-	visualizer->update(*snapshot);
+	visualizer->update(model);
 
 	texture.clear(sf::Color::Black);
 	texture.draw(*visualizer);

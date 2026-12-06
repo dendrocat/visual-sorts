@@ -1,11 +1,8 @@
 #pragma once
 
 #include <cstddef>
-#include <memory>
 
 #include <macroses.hpp>
-
-class ImmutableModel;
 
 class MutableModel {
   public:
@@ -23,6 +20,4 @@ class MutableModel {
 	virtual void resetMeasures() = 0;
 
 	virtual void clearMarkers() = 0;
-
-	[[nodiscard]] virtual std::unique_ptr<ImmutableModel> capture() const = 0;
 };

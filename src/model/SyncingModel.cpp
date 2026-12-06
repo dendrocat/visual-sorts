@@ -37,22 +37,33 @@ void SyncingModel::resetMeasures() {
 	_model.resetMeasures();
 }
 
-std::unique_ptr<ImmutableModel> SyncingModel::capture() const {
-	std::lock_guard lk{ *this };
-	auto snapshot = _model.capture();
-	return snapshot;
-}
-
 void SyncingModel::setStopToken(std::stop_token stoken) noexcept {
 	_gate.setStopToken(stoken);
 }
 
-void SyncingModel::lock() const {
+void SyncingModel::lock() {
 	_dataMutex.lock();
 	if (_lockDepth++ == 0) _gate.lock();
 }
 
-void SyncingModel::unlock() const {
+void SyncingModel::unlock() {
 	if (--_lockDepth == 0) _gate.unlock();
 	_dataMutex.unlock();
 }
+
+SyncingModel::Locked::Locked(SyncingModel& model) : _sm(model) { _sm.lock(); }
+SyncingModel::Locked::~Locked() { _sm.unlock(); }
+
+std::size_t SyncingModel::Locked::size() const noexcept { return _sm._model.size(); }
+
+int SyncingModel::Locked::get(std::size_t i) const { return _sm._model.get(i); }
+
+bool SyncingModel::Locked::markered(std::size_t i) const {
+	return _sm._model.markered(i);
+}
+
+std::size_t SyncingModel::Locked::compares() const noexcept {
+	return _sm._model.compares();
+}
+std::size_t SyncingModel::Locked::sets() const noexcept { return _sm._model.sets(); }
+std::size_t SyncingModel::Locked::swaps() const noexcept { return _sm._model.swaps(); }
