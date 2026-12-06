@@ -135,9 +135,11 @@ src/
 │ ├── ArgsValidator             # validator for numeric values
 │ └── Usage                     # implementation of --help and --list
 ├── model/
+│ ├── ImmutableModel            # read-only interface used by the visualizer
+│ ├── MutableModel              # mutating interface used by sorting algorithms
 │ ├── VectorModel               # array, markers for modified elements, counters
 │ ├── SyncGate                  # synchronization between the sorting and rendering threads
-│ └── SyncingModel              # facade over VectorModel and SyncGate
+│ └── SyncingModel              # facade over VectorModel and SyncGate; Locked holds the lock
 ├── sorts/
 │ ├── SortingAlgorithm.hpp      # algorithm interface
 │ ├── AlgorithmFactory          # algorithm factory
@@ -160,14 +162,15 @@ tests/
 ├── test_sync.cpp               # test multithreading
 ├── test_factory.cpp            # test algorithm factory
 ├── test_sorts.cpp              # test every sort in algorithm factory
-└── test_visual.cpp             # test visualizers and their factory
+├── test_visual.cpp             # test visualizers and their factory
+└── test_app.cpp                # test App, Scene and SortingManager
 ```
 
 ### How it works
 
 1. `VectorModel` stores an array of values `0..N-1`, flags for modified elements, and counters for comparisons, writes, and swaps.
 2. `SyncingModel` intercepts the `compare`, `set`, and `swap` operations. Before each operation, it calls `SyncGate::check()`.
-3. `SyncGate` allows `gateSteps` operations to pass, then blocks the sorting thread until the next frame. `Scene::update()` calls `lock()` during rendering and `unlock()` afterward, thereby controlling the visualization speed.
+3. `SyncGate` allows `gateSteps` operations to pass, then blocks the sorting thread until the next frame. `App::step()` obtains a `SyncingModel::Locked` view, which holds the model lock while `Scene::update()` reads the scene through the `ImmutableModel` interface. The lock is released at the end of the frame, thereby controlling the visualization speed. Since `SyncingModel` only exposes the `MutableModel` interface, the locked view is the only `ImmutableModel` that can be obtained from it.
 4. `SortingManager` launches a `std::jthread`. Inside it, the array is shuffled, then all algorithms from `AlgorithmFactory` are executed sequentially with a 2-second pause between stages.
 5. The visualizer reads only marked (`markered`) elements in `update()` and updates their positions; `clearMarkers()` resets the flags after each frame.
 6. The sorting thread can be stopped via `std::stop_token`: `SyncGate` throws `SortCanceledException`, which is caught in `SortingManager`.
