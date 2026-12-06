@@ -47,6 +47,10 @@ add_executable(test_visual test_visual.cpp)
 target_link_libraries(test_visual
 	PRIVATE Includes Model Visual SFML::Graphics GTest::gtest_main)
 
+add_executable(test_app test_app.cpp)
+target_link_libraries(test_app
+	PRIVATE App GTest::gtest_main)
+
 include(GoogleTest)
 gtest_discover_tests(test_args)
 gtest_discover_tests(test_usage)
@@ -55,3 +59,4 @@ gtest_discover_tests(test_sync)
 gtest_discover_tests(test_factory)
 gtest_discover_tests(test_sorts)
 gtest_discover_tests(test_visual)
+gtest_discover_tests(test_app)
