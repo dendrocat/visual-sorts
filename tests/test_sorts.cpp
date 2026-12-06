@@ -14,6 +14,9 @@
 
 using namespace sorts;
 
+namespace
+{
+
 void noShuffle(VectorModel& model) {
 	for (std::size_t i = 0; i < model.size(); ++i) model.set(i, i);
 }
@@ -94,6 +97,8 @@ std::vector<SortCase> collectSorters() {
 
 class SortTest : public ::testing::TestWithParam<SortCase> { };
 
+} // namespace
+
 TEST_P(SortTest, SortCase) {
 	const auto& params = GetParam();
 
@@ -102,5 +107,5 @@ TEST_P(SortTest, SortCase) {
 	testOne(*sorter);
 }
 
-INSTANTIATE_TEST_SUITE_P(Sorts, SortTest, ::testing::ValuesIn(collectSorters()),
+INSTANTIATE_TEST_SUITE_P(, SortTest, ::testing::ValuesIn(collectSorters()),
 						 [](const auto& info) { return info.param.name; });

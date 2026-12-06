@@ -88,7 +88,7 @@ std::vector<VisualCase> collectVisuals() {
 
 class VisualTest : public ::testing::TestWithParam<VisualCase> { };
 
-INSTANTIATE_TEST_SUITE_P(Visual, VisualTest, ::testing::ValuesIn(collectVisuals()),
+INSTANTIATE_TEST_SUITE_P(, VisualTest, ::testing::ValuesIn(collectVisuals()),
 						 [](const auto& info) { return info.param.name; });
 
 TEST_P(VisualTest, CanCreateSupported) {

@@ -6,6 +6,9 @@
 
 #include <args/Usage.hpp>
 
+namespace
+{
+
 std::string captureOutput(void (*usageFunction)()) {
 	std::ostringstream out;
 	std::streambuf*    old = std::cout.rdbuf(out.rdbuf());
@@ -17,6 +20,8 @@ std::string captureOutput(void (*usageFunction)()) {
 	std::cout.rdbuf(old);
 	return out.str();
 }
+
+} // namespace
 
 TEST(UsageTest, HelpContainsOptions) {
 	const std::string output = captureOutput(&Usage::help);

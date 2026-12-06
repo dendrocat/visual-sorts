@@ -8,6 +8,9 @@
 
 #include <args/Args.hpp>
 
+namespace
+{
+
 std::expected<Options, std::string> parse(const std::vector<std::string>& args) {
 	std::vector<const char*> argv;
 	argv.reserve(args.size() + 1);
@@ -16,6 +19,8 @@ std::expected<Options, std::string> parse(const std::vector<std::string>& args) 
 
 	return Args::parse(static_cast<int>(argv.size()), argv.data());
 }
+
+} // namespace
 
 TEST(ArgumentParseTest, UnknownOption) {
 	auto expectedOptions = parse({ "-e" });
@@ -168,8 +173,7 @@ TEST_P(ArgumentTest, ArgumentCase) {
 }
 
 // clang-format off
-INSTANTIATE_TEST_SUITE_P(
-	Args, ArgumentTest,
+INSTANTIATE_TEST_SUITE_P(, ArgumentTest,
 	::testing::Values(
 		ArgumentCase{ "Default", {}, false, false, 1000, 5,
 			visual::VisualType::Bar, sorts::Complexity::All },

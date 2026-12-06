@@ -12,6 +12,9 @@ using sorts::AlgorithmFactory;
 using sorts::AlgorithmInfo;
 using sorts::Complexity;
 
+namespace
+{
+
 struct AlgorithmCase {
 	std::size_t   index;
 	AlgorithmInfo info;
@@ -41,6 +44,8 @@ class AlgorithmFactoryTest : public ::testing::Test {
 		AlgorithmFactory::instance().resetIndex();
 	}
 };
+
+} // namespace
 
 TEST_F(AlgorithmFactoryTest, FactoryContainsCorrectAlgorithms) {
 	const auto algorithms = collectAlgorithms();

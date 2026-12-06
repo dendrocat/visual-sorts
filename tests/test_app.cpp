@@ -91,6 +91,8 @@ class SceneVisualTest : public AppModuleFixture,
 
 class SortingManagerTest : public AppModuleFixture { };
 
+} // namespace
+
 INSTANTIATE_TEST_SUITE_P(, SceneVisualTest, ::testing::ValuesIn(collectVisuals()),
 						 [](const auto& info) { return info.param.name; });
 
@@ -270,5 +272,3 @@ TEST_F(AppTest, CanBeConstructedForEveryVisualType) {
 		EXPECT_NO_THROW({ App app{ options }; }) << visual.name;
 	}
 }
-
-}; // namespace

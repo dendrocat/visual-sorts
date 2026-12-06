@@ -8,6 +8,9 @@
 
 #include <model/VectorModel.hpp>
 
+namespace
+{
+
 class ModelTest : public ::testing::Test {
   protected:
 	static constexpr std::size_t SIZE = 100;
@@ -21,6 +24,8 @@ class ModelTest : public ::testing::Test {
 			EXPECT_EQ(model.markered(i), markers[i]);
 	}
 };
+
+} // namespace
 
 TEST_F(ModelTest, Size) {
 	VectorModel model{ SIZE };

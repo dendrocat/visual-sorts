@@ -1,7 +1,6 @@
 #include <atomic>
 #include <chrono>
 #include <cstddef>
-#include <memory>
 #include <semaphore>
 #include <thread>
 #include <unordered_set>
@@ -14,12 +13,17 @@
 
 #include <model/SyncingModel.hpp>
 
+namespace
+{
+
 constexpr std::size_t SIZE = 100;
 constexpr std::size_t GATE = 5;
 
 constexpr int CHECKER = -100;
 
 void wait() { std::this_thread::sleep_for(std::chrono::milliseconds(10)); }
+
+} // namespace
 
 TEST(GateTest, CountLock) {
 	std::atomic<std::size_t> cnt = 0;
